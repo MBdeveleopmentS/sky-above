@@ -1,0 +1,35 @@
+# Third-party material
+
+The program is under the GNU General Public License, version 3 (`LICENSE`). The following parts belong to others and keep their own terms.
+
+## Code
+| Part | Author | Licence |
+|---|---|---|
+| `astronomy.js`, Astronomy Engine | Don Cross | MIT, text in the file |
+| `vendor/satellite.min.js`, satellite.js | Shashwat Kandadai and others | MIT, text in the file |
+| `icons.js`, Phosphor Icons | Phosphor Icons | MIT, `vendor/licenses/phosphor.txt` |
+
+## Data
+| Part | Source | Licence |
+|---|---|---|
+| Stars (`data/stars.json`, `mid.json`, `t*.json`) | HYG and AT-HYG, David Nash | CC BY-SA 4.0 |
+| Constellation lines and borders | d3-celestial, Olaf Frohn | BSD-3-Clause, `vendor/licenses/d3-celestial.txt` |
+| Exoplanets, meteor showers, pulsars, supernovae, variable stars, Moon sites, some minor bodies, satellite names (`data/k/`) | Stellarium | GPL-2.0-or-later, `vendor/licenses/GPL-2.0.txt` |
+| Nebulae and galaxies (`data/k/ngc.json`) | OpenNGC, Mattia Verga | CC BY-SA 4.0 |
+
+Every file in `data/k/` names its source and licence in its own `source` and `license` fields. The data was selected, converted and shortened for this app.
+
+## Pictures and font
+| Part | Source | Licence |
+|---|---|---|
+| Milky Way | Axel Mellinger, through Stellarium | credited; no separate licence recorded |
+| Moon and Sun | LROC, SDO HMI, Ruslan Kabatsayev | CC BY-SA 4.0 |
+| Planets | James Hastings-Trew, Oleg Pluton, NASA/JPL, through Stellarium | as given there |
+| Earth | NASA Blue Marble and Black Marble, Natural Earth | public domain |
+| Galilean moons, Pluto | Oleg Pluton, Kexitt, John van Vliet, RVS | CC BY 4.0, CC BY-SA |
+| Nebulae, clusters, galaxies | the photographers in `data/credits.json`, through Stellarium | per picture, in the same file |
+| `fonts/` | Assistant | SIL Open Font License 1.1, `fonts/OFL-assistant.txt` |
+
+**Pictures without a recorded licence.** For a few photographers `data/credits.json` has a credit and an empty licence: Grasslands Observatory, Plover Hill Observatory, Stephane Dumont, Trevor Gerdes,
+Maxime Spano, Kees Scherer (NGC 2237) and the Digitized Sky Survey (M39). They came with Stellarium. The GPL of this project does not cover them, and nothing here gives you rights in them.
+If you hold the rights to a picture and want it removed, open an issue.

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">השמיים מעליך</string>
+    <string name="channel_name">התראות שמיים</string>
+    <string name="channel_desc">אירועים שביקשת תזכורת עליהם</string>
+    <string name="no_webview">האפליקציה צריכה את Android System WebView. צריך להפעיל או לעדכן אותו ב-Google Play ולפתוח שוב.</string>
+    <string name="loc_denied">לא ניתנה הרשאת מיקום</string>
+    <string name="loc_off">המיקום כבוי בטלפון</string>
+    <string name="loc_none">לא נמצא מיקום. כדאי לנסות בחוץ, תחת שמיים פתוחים</string>
+    <string name="cam_denied">לא ניתנה הרשאת מצלמה</string>
+    <string name="cam_none">אין בטלפון מצלמה כזאת</string>
+    <string name="cam_busy">כבר מתבצע צילום</string>
+    <string name="cam_in_use">המצלמה בשימוש במקום אחר</string>
+    <string name="cam_disabled">המצלמה חסומה בטלפון</string>
+    <string name="cam_failed">המצלמה הפסיקה לעבוד. אפשר לנסות שוב</string>
+    <string name="cam_manual">המצלמה הזאת לא מאפשרת חשיפה ידנית</string>
+    <string name="cam_raw">המצלמה הזאת לא תומכת ב-RAW</string>
+    <string name="cam_timeout">המצלמה לא הגיבה בזמן</string>
+    <string name="cam_background">הצילום נעצר כי האפליקציה ירדה מהמסך</string>
+    <string name="cam_save">לא הצלחנו לשמור את התמונה</string>
+    <string name="bad_request">בקשה לא תקינה</string>
+    <string name="no_space">אין מספיק מקום פנוי</string>
+    <string name="save_failed">השמירה נכשלה</string>
+    <string name="storage_denied">לא ניתנה הרשאת אחסון</string>
+    <string name="no_app">אין אפליקציה שיכולה לפתוח את זה</string>
+    <string name="tts_none">לא מותקן מנוע דיבור</string>
+    <string name="tts_lang">למנוע הדיבור אין קול בשפה הזאת</string>
+    <string name="tts_failed">ההקראה נכשלה</string>
+    <string name="net_blocked">הכתובת אינה מותרת</string>
+    <string name="net_failed">אין חיבור לשרת</string>
+    <string name="net_large">התשובה גדולה מדי</string>
+</resources>

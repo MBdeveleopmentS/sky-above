@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ draws its own splash: launcher icon centred on windowBackground. -->
+<resources>
+    <style name="Sky" parent="@style/SkyBase">
+        <item name="android:windowBackground">@color/ground</item>
+    </style>
+</resources>

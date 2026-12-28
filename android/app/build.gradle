@@ -1,0 +1,74 @@
+plugins { id 'com.android.application' }
+
+def web = rootProject.projectDir.parentFile
+def www = layout.buildDirectory.dir('www')
+
+// Same selection as android/copy_www.sh.
+def copyWeb = tasks.register('copyWeb', Sync) {
+    into www
+    into('www') {
+        from(web) {
+            include '*.html', '*.js', '*.css'
+            exclude '*.test.js', '*.config.js'
+        }
+        ['data', 'img', 'fonts', 'vendor'].each { d -> into(d) { from new File(web, d) } }
+        into('brand') { from new File(web, 'brand/icon.svg') }
+        exclude '**/*.py', '**/*~'
+    }
+}
+
+android {
+    namespace 'app.sky.observatory'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'app.sky.observatory'
+        minSdk 26
+        targetSdk 36
+        versionCode((findProperty('versionCode') ?: '1') as int)
+        versionName((findProperty('versionName') ?: "1.0.${findProperty('versionCode') ?: 1}") as String)
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    signingConfigs {
+        release { // the key and its password live outside the project: SKY_KEYS=<folder with sky.jks and sky.pass>
+            def k = System.getenv('SKY_KEYS')
+            if (k) {
+                storeFile new File(k, 'sky.jks')
+                storePassword new File(k, 'sky.pass').text.trim()
+                keyAlias 'sky'
+                keyPassword storePassword
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            minifyEnabled false // 23 small classes; the JavaScript bridge is found by method name
+            if (System.getenv('SKY_KEYS')) signingConfig signingConfigs.release
+        }
+    }
+    // direct: from GitHub, updates itself. play: Google Play forbids that, so it has none of the code or permissions.
+    flavorDimensions = ['channel']
+    productFlavors { direct { dimension 'channel' }
+        play { dimension 'channel' } }
+    sourceSets.main {
+        java.srcDir layout.buildDirectory.dir('channel')
+        res.srcDir new File(web, 'brand/res')
+        assets.srcDir www
+    }
+    lint { abortOnError false }
+}
+
+def channel = tasks.register('channel') { // Channel.java from android/REPO, as in build.sh
+    def to = layout.buildDirectory.file('channel/app/sky/observatory/Channel.java')
+    inputs.file new File(rootProject.projectDir, 'REPO')
+    outputs.file to
+    doLast {
+        def repo = new File(rootProject.projectDir, 'REPO').text.trim()
+        to.get().asFile.text = "package app.sky.observatory;\nfinal class Channel { static final String REPO = \"$repo\", LIST = \"https://raw.githubusercontent.com/$repo/updates/update.json\"; private Channel() {} }\n"
+    }
+}
+tasks.named('preBuild') { dependsOn copyWeb, channel }

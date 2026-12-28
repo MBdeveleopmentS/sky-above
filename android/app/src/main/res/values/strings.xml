@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sky Above</string>
+    <string name="channel_name">Sky alerts</string>
+    <string name="channel_desc">Events you asked to be reminded about</string>
+    <string name="no_webview">This app needs Android System WebView. Enable or update it in Google Play, then open the app again.</string>
+    <string name="loc_denied">Location permission was not granted</string>
+    <string name="loc_off">Location is turned off on this phone</string>
+    <string name="loc_none">No position found. Try outdoors with a clear view of the sky</string>
+    <string name="cam_denied">Camera permission was not granted</string>
+    <string name="cam_none">This phone has no such camera</string>
+    <string name="cam_busy">A capture is already running</string>
+    <string name="cam_in_use">The camera is in use elsewhere</string>
+    <string name="cam_disabled">The camera is blocked on this phone</string>
+    <string name="cam_failed">The camera stopped working. Try again</string>
+    <string name="cam_manual">This camera does not allow manual exposure</string>
+    <string name="cam_raw">This camera does not support RAW</string>
+    <string name="cam_timeout">The camera did not respond in time</string>
+    <string name="cam_background">Capture stopped because the app left the screen</string>
+    <string name="cam_save">The photo could not be saved</string>
+    <string name="bad_request">Invalid request</string>
+    <string name="no_space">Not enough free space</string>
+    <string name="save_failed">Saving failed</string>
+    <string name="storage_denied">Storage permission was not granted</string>
+    <string name="no_app">No app can open this</string>
+    <string name="tts_none">No speech engine is installed</string>
+    <string name="tts_lang">The speech engine has no voice for this language</string>
+    <string name="tts_failed">Reading aloud failed</string>
+    <string name="net_blocked">Address not allowed</string>
+    <string name="net_failed">No connection to the server</string>
+    <string name="net_large">The response is too large</string>
+</resources>
