@@ -387,6 +387,7 @@ public final class MainActivity extends Activity {
         super.onStart();
         if (web != null) web.onResume();
         updates.onStart();
+        Widgets.follow(this);
     }
 
     @Override protected void onResume() {
@@ -406,6 +407,7 @@ public final class MainActivity extends Activity {
         speech.stop();
         if (web != null) web.onPause();
         updates.onStop();
+        Widgets.follow(this);
         super.onStop();
     }
 

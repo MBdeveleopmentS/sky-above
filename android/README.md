@@ -39,9 +39,9 @@ It waits while something is being written, photographed or measured, and someone
 If you fork the project, change `android/REPO` and sign with your own key.
 
 ## Widgets and rain alerts
-The page works out two weeks ahead (`widgets.js`) and hands them to Android, which keeps them in a file. `Faces.java` draws all eight widgets through `Pen`, without Android classes, so `tools/build_widget_previews.sh` draws the same pictures
+The page works out two weeks ahead (`widgets.js`) and hands them to Android, which keeps them in a file. `Faces.java` draws all nine widgets through `Pen`, without Android classes, so `tools/build_widget_previews.sh` draws the same pictures
 on a computer: the previews in the phone's widget list, and every kind in 16 sizes at several hours. `Feeds.java` fetches the forecast and the radar while the app is closed, only for a widget that shows them or for the rain alert.
-`Nowcast.java` is `nowcast.js` in Java. `RainRule.java` decides when to look (every 10 to 60 minutes, by the distance of the nearest rain) and what deserves an alert; `RainWatch.java` does it with inexact alarms.
+`Nowcast.java` is `nowcast.js` in Java, and `Fuse.java` is `fuse` of `screens.js`. When the page has a forecast or a look at the radar, it hands the same numbers over (`widgetFeed`). `RainRule.java` decides when to look (every 10 to 60 minutes, by the distance of the nearest rain) and what deserves an alert; `RainWatch.java` does it with inexact alarms.
 
 ## Permissions
 Asked at the moment of use; the app works without any of them.

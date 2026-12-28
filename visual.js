@@ -36,8 +36,8 @@ const Vz = (() => {
     if (o.k === 'dso') { const p = photoOf(o); return p ? `<span ${w}${crop(p, px)}"></span>` : `<span ${w}"><svg viewBox="0 0 24 24" class="gl" aria-hidden="true">${/gal|sg|eg|ir/.test(o.type) ? '<ellipse cx="12" cy="12" rx="8" ry="3.2" transform="rotate(-28 12 12)"/><circle cx="12" cy="12" r="1.3"/>' : '<circle cx="12" cy="12" r="6.5" stroke-dasharray="1.5 2.2"/><circle cx="12" cy="12" r="2"/>'}</svg></span>`; }
     if (o.k === 'con') return `<span ${w}">${conSVG(o)}</span>`;
     if (o.k === 'star') { const c = starRGB(o), r = Core.clamp(15 - o.mag * 2, 5, 17); return `<span ${w}background:radial-gradient(circle,#fff 0,rgb(${mixc(c, [255, 255, 255], .3)}) ${r * .45}%,rgba(${c},.42) ${r}%,rgba(${c},.12) ${r * 2}%,transparent ${r * 3.2}%)"></span>`; }
-    if (o.k === 'sat' && /ISS|ZARYA|25544/.test(o.en + o.id)) return `<span ${w}background:#05070a url(img/b/ISS.webp) center/190% no-repeat"></span>`;
-    return `<span ${w}"><svg viewBox="0 0 24 24" class="gl" aria-hidden="true">${o.k === 'sat' ? '<path d="M9 9l6 6M4 8l4-4 4 4-4 4zM12 16l4-4 4 4-4 4z"/>' : o.comet ? '<circle cx="7" cy="17" r="2.5"/><path d="M9 15L20 4M8 13l8-9M11 16l9-8"/>' : '<path d="M8 6l7-1 4 6-3 7-8 1-4-7z"/>'}</svg></span>`;
+    if (o.k === 'sat') return `<span ${w}background:#0a1019 url(img/s/${Sky.satKind(o)}.webp) center/86% no-repeat"></span>`;
+    return `<span ${w}"><svg viewBox="0 0 24 24" class="gl" aria-hidden="true">${o.comet ? '<circle cx="7" cy="17" r="2.5"/><path d="M9 15L20 4M8 13l8-9M11 16l9-8"/>' : '<path d="M8 6l7-1 4 6-3 7-8 1-4-7z"/>'}</svg></span>`;
   }
 
   // ---------- live sphere: true phase, true ring tilt ----------

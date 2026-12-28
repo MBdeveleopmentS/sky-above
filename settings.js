@@ -16,7 +16,7 @@ const confirmSheet = (title, text, yes, f) => overSheet(`<h2>${title}</h2><p>${t
 
 const RADIO = { // id: [title, options, present, apply]
   lang: () => [T('שפה', 'Language'), [['he', 'עברית'], ['en', 'English']], LANG, k => { if (k === LANG) return; try { sessionStorage.setItem('sky.after', 'general'); } catch { } setLang(k); }],
-  units: () => [T('יחידות במזג האוויר', 'Weather units'), [['c', T('מעלות צלזיוס, קמ״ש', 'Celsius, km/h')], ['f', T('מעלות פרנהייט, מייל לשעה', 'Fahrenheit, mph')]], Sky.store.get('degF', false) ? 'f' : 'c', k => Sky.store.set('degF', k === 'f')],
+  units: () => [T('יחידות במזג האוויר', 'Weather units'), [['c', T('מעלות צלזיוס, קמ״ש', 'Celsius, km/h')], ['f', T('מעלות פרנהייט, מייל לשעה', 'Fahrenheit, mph')]], Sky.store.get('degF', false) ? 'f' : 'c', k => { Sky.store.set('degF', k === 'f'); Widgets.sync(); }],
   clock: () => [T('תצוגת השעה', 'Clock'), [['24', T('24 שעות', '24-hour'), '21:30'], ['12', T('12 שעות', '12-hour'), T('9:30 בערב', '9:30 pm')]], H12 ? '12' : '24', k => { H12 = k === '12'; Sky.store.set('h12', H12); }],
   theme: () => [T('ערכת צבעים', 'Theme'), [['space', T('חלל עמוק', 'Deep space'), T('שחור כחלחל', 'blue-black')], ['observatory', T('מצפה', 'Observatory'), T('אפור חם ורך', 'soft, warm grey')], ['contrast', T('ניגודיות גבוהה', 'High contrast'), T('הטקסט הכי ברור', 'the clearest text')]], Sky.opt.theme === 'red' ? 'space' : Sky.opt.theme, k => { const r = Sky.opt.red; setTheme(k); redLight(r); }],
   text: () => [T('גודל הטקסט', 'Text size'), [['0.92', T('קטן', 'Small')], ['1', T('רגיל', 'Normal')], ['1.12', T('גדול', 'Large')], ['1.26', T('גדול מאוד', 'Largest')]], String(Sky.store.get('tz', 1)), k => { Sky.store.set('tz', +k); applyLook(); }],

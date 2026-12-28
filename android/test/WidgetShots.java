@@ -121,7 +121,7 @@ public final class WidgetShots {
             BufferedImage b = new BufferedImage((int) (w * k), (int) (h * k), BufferedImage.TYPE_INT_ARGB);
             double z = Faces.shrink(s[1], w, h);
             Java2D p = new Java2D(b, k / z);
-            Faces f = Faces.draw(s[1], p, w * z, h * z, d, wx, rain, now, s.length > 4 ? Integer.parseInt(s[4]) : 0);
+            Faces f = Faces.draw(s[1], p, w * z, h * z, d, wx, rain, now, s.length > 4 ? Integer.parseInt(s[4]) : 0, Integer.getInteger("style", 0), Integer.getInteger("button", 0));
             if (p.off > 0) { bad += p.off; System.out.println("  in " + a[i]); }
             if (f.spoken.isEmpty()) { bad++; System.out.println("NOTHING SPOKEN " + a[i]); }
             ImageIO.write(b, "png", new File(a[5], s[0] + ".png"));

@@ -54,4 +54,12 @@
     <string name="update_stop">עצור</string>
     <string name="update_ready" formatted="false">גרסה %s מוכנה</string>
     <string name="update_tap">לחץ כדי להתקין</string>
+    <string name="w_days">הימים הקרובים</string>
+    <string name="wd_days">היום והשבוע הקרוב ביחד</string>
+    <string name="look_title">רקע הווידג׳ט</string>
+    <string name="look_same">כמו שנבחר באפליקציה</string>
+    <string name="look_dark">כהה</string>
+    <string name="look_light">לבן</string>
+    <string name="look_glass">שקוף למחצה</string>
+    <string name="look_auto">לפי הטלפון (בהיר או כהה)</string>
 </resources>

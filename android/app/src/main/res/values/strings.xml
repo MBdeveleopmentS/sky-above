@@ -54,4 +54,12 @@
     <string name="update_stop">Stop</string>
     <string name="update_ready" formatted="false">Version %s is ready</string>
     <string name="update_tap">Tap to install</string>
+    <string name="w_days">Coming days</string>
+    <string name="wd_days">Today and the week ahead together</string>
+    <string name="look_title">Widget background</string>
+    <string name="look_same">As chosen in the app</string>
+    <string name="look_dark">Dark</string>
+    <string name="look_light">White</string>
+    <string name="look_glass">Half-transparent</string>
+    <string name="look_auto">Like the phone (light or dark)</string>
 </resources>

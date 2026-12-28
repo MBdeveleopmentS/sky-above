@@ -83,7 +83,7 @@ final class RainWatch {
         }
         p.edit().putBoolean("told", m.told).putLong("dry", m.dryAt).putLong("seen", m.seen).putString("state", Json.str(r.get("state"))).commit();
         arm(c, now + RainRule.next(m, r) * 60000L);
-        Widgets.redraw(c, "forecast", "rain");
+        Widgets.redraw(c, "forecast", "days", "rain");
     }
 
     /** For the settings page. free: Android does not hold this app back to save battery. */

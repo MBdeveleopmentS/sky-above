@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.5.0 · 2026-12-28
+- Satellites on the sky map are small models of what they are: the space stations, Hubble, Starlink, Earth observers, rocket stages. They point where they fly and grow as you zoom in, up to their true size.
+- New widget, Coming days: today and the week ahead together.
+- Widgets show the same forecast and radar as the app, and follow it whenever it is opened or left. A round arrow in the corner brings fresh data at once.
+- Widget background: dark, white, half-transparent or like the phone. On Android 12 and up each widget can have its own.
+- Fixed: the forecast could say "no rain for an hour and a half" and, in the same breath, rain a few minutes later. The radar and the hourly forecast now make one sentence, on the page, the home page and the widgets.
+- The forecast is fetched every 20 minutes instead of every hour, and an open page draws itself again when there is a new one, when the hour changes and when you come back to the app.
+- Fixed: a satellite that the map follows no longer slips out of the middle at high zoom.
+
 ## 4.4.0 · 2026-12-28
 - Home screen widgets, eight kinds: Forecast, Rain, Tonight, The sky now, The Moon, Sky encyclopedia, Space station, Next event. They follow the size you give them. Add them from Settings, Widgets.
 - An alert before rain arrives, also while the app is closed. Off until you turn it on under Notifications. It respects the quiet hours, Shabbat and holidays, and sends one alert for each rain.

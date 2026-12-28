@@ -10,4 +10,10 @@
     <style name="Sky" parent="@style/SkyBase">
         <item name="android:windowBackground">@drawable/splash</item>
     </style>
+    <style name="Ask" parent="@android:style/Theme.DeviceDefault.Dialog.Alert">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

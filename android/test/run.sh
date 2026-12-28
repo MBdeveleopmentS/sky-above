@@ -10,3 +10,6 @@ java -cp "$T" app.sky.observatory.FetchTest ${1:+"${SKY_NET_URL:-https://github.
 S="$H/../app/src/main/java/app/sky/observatory"
 javac --release 8 -Xlint:-options -encoding UTF-8 -d "$T" "$S"/{Json,Nowcast,RainRule}.java "$H/RainTest.java"
 java -cp "$T" app.sky.observatory.RainTest
+node "$H/../../test/fuse.js" "$T/fuse.json"
+javac --release 8 -Xlint:-options -encoding UTF-8 -d "$T" "$S"/{Json,Pure,Fuse}.java "$H/FuseTest.java"
+java -cp "$T" app.sky.observatory.FuseTest "$T/fuse.json"

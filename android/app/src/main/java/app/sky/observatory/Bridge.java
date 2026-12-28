@@ -173,12 +173,37 @@ public final class Bridge {
         });
     }
 
+    /** The forecast (kind weather) or the look at the radar (rain) that the page has just shown. */
+    @JavascriptInterface public void widgetFeed(final String kind, final String json) {
+        if (!trusted || json == null || json.length() > 1000000) return;
+        work("widgets", "", new Job() {
+            @Override public void run() {
+                Context c = a.getApplicationContext();
+                if (Feeds.fromPage(c, "rain".equals(kind) ? Kept.RAIN : Kept.WEATHER, json)) Widgets.redraw(c, "forecast", "days", "rain");
+            }
+        });
+    }
+
+    /** When the forecast kept for the widgets was fetched, in milliseconds; the page fetches again when its own is older. */
+    @JavascriptInterface public double widgetGot() { return trusted ? Json.num(Kept.read(a, Kept.WEATHER).get("got"), 0) : 0; }
+
+    /** dark, light, glass or auto. */
+    @JavascriptInterface public void widgetLook(final String look) {
+        if (trusted) work("widgets", "", new Job() {
+            @Override public void run() {
+                Widgets.setLook(a.getApplicationContext(), look, 0);
+                Widgets.redraw(a.getApplicationContext());
+                out.emit("widgets", "ready", true);
+            }
+        });
+    }
+
     /** Brings the forecast and the radar for the previews in the settings; then event "widgets". */
     @JavascriptInterface public void widgetLoad() {
         if (trusted) work("widgets", "", new Job() {
             @Override public void run() {
                 Refresh.now(a.getApplicationContext());
-                Widgets.redraw(a.getApplicationContext(), "forecast", "rain");
+                Widgets.redraw(a.getApplicationContext(), "forecast", "days", "rain");
                 out.emit("widgets", "ready", true);
             }
         });
@@ -188,7 +213,7 @@ public final class Bridge {
     @JavascriptInterface public String widgetPreview(String kind, double w, double h) {
         if (!trusted || !java.util.Arrays.asList(Faces.KINDS).contains(kind) || !(w >= 50 && w <= 500 && h >= 40 && h <= 500)) return "";
         try {
-            Widgets.Drawn b = Widgets.draw(a, kind, (int) w, (int) h, Math.min(2.5f, a.getResources().getDisplayMetrics().density), Kept.read(a, Kept.DATA), Kept.read(a, Kept.WEATHER), Kept.read(a, Kept.RAIN), 0);
+            Widgets.Drawn b = Widgets.preview(a, kind, (int) w, (int) h, Math.min(2.5f, a.getResources().getDisplayMetrics().density));
             java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
             b.picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
             b.picture.recycle();

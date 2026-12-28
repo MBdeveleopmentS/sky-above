@@ -77,14 +77,36 @@ final class Feeds {
             long now = System.currentTimeMillis(), age = now - (long) Json.num(old.get("got"), 0);
             if (same(old, p) && age >= 0 && age < maxAge) return;
             try {
-                String t = new String(bytes(String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code"
-                    + "&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-                    + "&timeformat=unixtime&timezone=auto&forecast_days=8", p[0], p[1])), "UTF-8").trim();
-                if (Json.list(Json.map(Json.map(Json.parse(t)).get("hourly")).get("time")).size() < 24) throw new IOException("format");
-                Kept.write(c, Kept.WEATHER, "{\"got\":" + now + ",\"forLat\":" + p[0] + ",\"forLon\":" + p[1] + "," + t.substring(1));
+                String at = String.format(Locale.ROOT, "https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&timeformat=unixtime&timezone=auto&forecast_days=7", p[0], p[1]);
+                Map<String, Object> w = Json.map(Json.parse(new String(bytes(at + "&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,precipitation,precipitation_probability"
+                    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"), "UTF-8")));
+                if (Json.list(Json.map(w.get("hourly")).get("time")).size() < 24) throw new IOException("format");
+                try {
+                    Fuse.apply(w, Json.map(Json.parse(new String(bytes(at + "&hourly=precipitation,temperature_2m&models=ecmwf_ifs025,icon_seamless,gfs_seamless,meteofrance_seamless,ukmo_seamless"), "UTF-8"))));
+                } catch (IOException | RuntimeException e) {
+                    Log.w("Sky", "models: " + e.getMessage()); // then the first forecast alone, as in the page
+                }
+                w.put("got", now);
+                w.put("forLat", p[0]);
+                w.put("forLon", p[1]);
+                Kept.write(c, Kept.WEATHER, Pure.json(w));
             } catch (IOException | RuntimeException e) {
                 Log.w("Sky", "forecast: " + e.getMessage());
             }
+        }
+    }
+
+    /** What the page itself shows now, so that a widget never says something else. Older news than what is kept, and other places, are passed over. */
+    static boolean fromPage(Context c, String name, String json) {
+        Map<String, Object> m = Json.map(Json.parse(json));
+        double[] p = place(c);
+        if (p == null || !same(m, p)) return false;
+        String age = name.equals(Kept.WEATHER) ? "got" : "at";
+        synchronized (name.equals(Kept.WEATHER) ? WX : RADAR) {
+            Map<String, Object> old = Kept.read(c, name);
+            double t = Json.num(m.get(age), 0);
+            if (t <= 0 || t > System.currentTimeMillis() + 60000 || same(old, p) && Json.num(old.get(age), 0) >= t && !"fail".equals(old.get("state"))) return false;
+            return Kept.write(c, name, json);
         }
     }
 

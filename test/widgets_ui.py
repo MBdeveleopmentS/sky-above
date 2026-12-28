@@ -2,10 +2,10 @@
 import os,re,json,base64,sys
 D=os.path.dirname(os.path.abspath(__file__));src=open(D+'/settings_ui.py').read().split('with sync_playwright()')[0].replace('8125','8131');exec(compile(src,'settings_ui','exec'))
 SHOT=os.environ.get('SHOT');PREV=D+'/../android/app/src/main/res/drawable%s-nodpi/w_%s.webp'
-KINDS=['forecast','rain','tonight','sky','moon','article','station','event']
+KINDS=['forecast','days','rain','tonight','sky','moon','article','station','event']
 def bridge(lang):
     P={k:base64.b64encode(open(PREV%('-iw' if lang=='he' else '',k),'rb').read()).decode() for k in KINDS}
-    return """window.__wd=[];window.__pin=[];window.__pv=0;window.__rw=[];window.__rs={on:false,can:true,free:false,state:'ok'};window.__P=%s;Object.assign(window.Native,{widgetData:j=>{__wd.push(j);setTimeout(()=>window.__native('widgets',{ready:true}),50)},widgetLoad:()=>{window.__load=1},widgetPreview:(k,w,h)=>{__pv++;return __P[k]||''},canPin:()=>true,pinWidget:k=>{__pin.push(k);return k!='moon'},rainWatch:j=>{const c=JSON.parse(j);__rw.push(c);__rs.on=c.on},rainState:()=>JSON.stringify(__rs),batterySettings:()=>__calls.push('battery'),canNotify:()=>true,notifyPermission:()=>__calls.push('ask')});"""%json.dumps(P)
+    return """window.__wd=[];window.__pin=[];window.__pv=0;window.__feed=[];window.__look=[];window.__got=0;window.__rw=[];window.__rs={on:false,can:true,free:false,state:'ok'};window.__P=%s;Object.assign(window.Native,{http:(id,u)=>/open-meteo|rainviewer/.test(u)?fetch(u).then(async r=>{const a=new Uint8Array(await r.arrayBuffer()),pic=(r.headers.get('content-type')||'').startsWith('image/');let s='';if(pic)for(const c of a)s+=String.fromCharCode(c);__native('http',{id,status:r.status,b64:pic,body:pic?btoa(s):new TextDecoder().decode(a)})},()=>__native('http',{id,status:0,body:''})):__native('http',{id,status:0,body:''}),widgetData:j=>{__wd.push(j);setTimeout(()=>window.__native('widgets',{ready:true}),50)},widgetFeed:(k,j)=>__feed.push([k,JSON.parse(j)]),widgetLook:l=>{__look.push(l);setTimeout(()=>window.__native('widgets',{ready:true}),30)},widgetGot:()=>__got,widgetLoad:()=>{window.__load=1},widgetPreview:(k,w,h)=>{__pv++;return __P[k]||''},canPin:()=>true,pinWidget:k=>{__pin.push(k);return k!='moon'},rainWatch:j=>{const c=JSON.parse(j);__rw.push(c);__rs.on=c.on},rainState:()=>JSON.stringify(__rs),batterySettings:()=>__calls.push('battery'),canNotify:()=>true,notifyPermission:()=>__calls.push('ask')});"""%json.dumps(P)
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg=start(b);page(pg,'alerts');ok('no rain row without Android',pg.query_selector('[data-r=rW]') is None);pg.evaluate("UI.go(settings,[],true)");ok('no widgets topic without Android',pg.query_selector('[data-r=widg]') is None);pg.context.close()
@@ -24,11 +24,18 @@ with sync_playwright() as p:
         pg.evaluate("__native('link',{url:'skyabove://view/station'})");pg.wait_for_timeout(700);ok('station link',pg.evaluate('UI.cur') =='sat',pg.evaluate('[UI.cur,UI.tab,Sky.sats.length]'))
         pg.evaluate("__native('link',{url:'skyabove://event/%s'})"%d['events'][0]['id']);pg.wait_for_timeout(2500);ok('event link',pg.evaluate('UI.cur')=='event',pg.evaluate('UI.cur'))
         # the page
-        pg.evaluate("UI.go(settings,[],true)");pg.wait_for_timeout(200);pg.click('[data-r=widg]');pg.wait_for_function("document.querySelectorAll('.wv img').length==8",timeout=5000);ok('asks for a fresh forecast',pg.evaluate('window.__load')==1);ok('eight kinds, a button each',len(pg.query_selector_all('[data-w]'))==8)
+        pg.evaluate("UI.go(settings,[],true)");pg.wait_for_timeout(200);pg.click('[data-r=widg]');pg.wait_for_function("document.querySelectorAll('.wv img').length==9",timeout=5000);ok('asks for a fresh forecast',pg.evaluate('window.__load')==1);ok('nine kinds, a button each',len(pg.query_selector_all('[data-w]'))==9)
         if SHOT: pg.wait_for_timeout(300);pg.screenshot(path=f'{SHOT}/widgets-{lang}.png')
         pg.click('[data-w=sky]');ok('adds',pg.evaluate('__pin')==['sky']);pg.click('[data-w=moon]');pg.wait_for_timeout(200);ok('says when it cannot',('לחיצה ארוכה' if he else 'Long-press') in pg.inner_text('body'))
-        k=pg.evaluate('__wd.length');v=pg.evaluate('__pv');pg.click('label[data-r=wG]');pg.wait_for_function(f'__wd.length>{k}',timeout=9000);pg.wait_for_function(f'__pv>{v}',timeout=3000);ok('transparent background',json.loads(pg.evaluate('__wd.at(-1)'))['glass'] is True)
-        pg.evaluate("UI.go(settings,[],true)");pg.fill('#sQ','ווידג' if he else 'widget');pg.wait_for_timeout(150);ok('search finds widgets',len(pg.query_selector_all('#sL [data-r]'))>=8);pg.fill('#sQ','גשם' if he else 'rain');pg.wait_for_timeout(150);ok('search finds rain',len(pg.query_selector_all('#sL [data-r]'))>=1);pg.fill('#sQ','')
+        for l in('light','glass','auto','dark','light'):
+            v=pg.evaluate('__pv');pick(pg,'wG',l);pg.wait_for_function(f'__pv>{v}',timeout=3000);ok('background '+l,pg.evaluate('__look.at(-1)')==l and st(pg,'wLook')==l)
+        ok('background is named',('לבן' if he else 'White') in pg.inner_text('[data-r=wG]'))
+        # what the page shows is what the widgets get
+        pg.evaluate("tab('weather')");pg.wait_for_function("__feed.some(x=>x[0]=='weather')&&__feed.some(x=>x[0]=='rain')",timeout=9000);f=pg.evaluate("__feed.filter(x=>x[0]=='weather').at(-1)[1]");h=f['hourly'];ok('forecast handed over',f['forLat']==32.0853 and f['got']>1e12 and len(h['time'])==len(h['temperature_2m'])==len(h['nm']) and max(h['nm'])>=5 and len(f['daily']['time'])>=6,list(f))
+        shown=pg.evaluate("(async()=>{const w=await weather();return w.data.hourly.temperature_2m.join()})()");ok('same numbers',shown==','.join(str(int(x)) if x==int(x) else str(x) for x in h['temperature_2m']))
+        q=pg.evaluate("__feed.filter(x=>x[0]=='rain').at(-1)[1]");ok('radar handed over',q['state'] in('ok','none') and (q['state']!='ok' or len(q['bars'])==18),q)
+        k=pg.evaluate('__feed.length');pg.evaluate("__got=Date.now()+12e4;weather()");pg.wait_for_function(f'__feed.length>{k}',timeout=5000);ok('a newer forecast in the widgets makes the page fetch',True);pg.evaluate('__got=0')
+        pg.evaluate("UI.go(settings,[],true)");pg.fill('#sQ','ווידג' if he else 'widget');pg.wait_for_timeout(150);ok('search finds widgets',len(pg.query_selector_all('#sL [data-r]'))>=9);pg.fill('#sQ','גשם' if he else 'rain');pg.wait_for_timeout(150);ok('search finds rain',len(pg.query_selector_all('#sL [data-r]'))>=1);pg.fill('#sQ','')
         # the rain alert is off until it is wanted
         ok('off by default',pg.evaluate('__rw.every(x=>!x.on)') and pg.evaluate('__rw.length')>0)
         page(pg,'alerts');ok('off: one row',pg.query_selector('[data-r=rW]') is not None and pg.query_selector('[data-r=rN]') is None)

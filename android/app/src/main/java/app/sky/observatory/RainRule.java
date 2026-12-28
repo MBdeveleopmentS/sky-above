@@ -41,7 +41,7 @@ final class RainRule {
         String k = Json.str(r.get("kind"));
         if (k.equals("raining") || m.told) return 20;
         if (!k.equals("dry")) return 10;
-        double d = Json.num(r.get("near"), -1);
+        double d = Json.num(r.get("near"), 60); // a look by the page does not say how far
         return d < 0 ? 60 : (int) Math.max(10, Math.min(60, d / 80 * 60 - 30));
     }
 
