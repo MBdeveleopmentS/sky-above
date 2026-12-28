@@ -31,6 +31,11 @@ Nine widgets, at any size you like, on a dark, white or transparent background. 
 ### Up close
 Every star, nebula and planet has its own page, with an explanation, a picture and the best time to see it. There is also a Moon atlas, an encyclopedia, an orbit laboratory, an observing journal and sky photography.
 
+<img src="docs/media/share-en.webp" width="100%" alt="Five pictures to share: Saturn, the Orion Nebula, Jupiter, the Moon and Betelgeuse.">
+
+### Share what you found
+The Share button turns any object or event into a designed picture with a true fact about it. Five designs, for a story or a post, in Hebrew or English.
+
 ## The film, 36 seconds, in Hebrew
 <a href="https://github.com/MBdeveleopmentS/sky-above/raw/main/docs/media/film.mp4"><img src="docs/media/film.webp" width="100%" alt="The film, playing without sound"></a>
 

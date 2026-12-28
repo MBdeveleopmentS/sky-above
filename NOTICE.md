@@ -7,6 +7,7 @@ The program is under the GNU General Public License, version 3 (`LICENSE`). The 
 |---|---|---|
 | `astronomy.js`, Astronomy Engine | Don Cross | MIT, text in the file |
 | `vendor/satellite.min.js`, satellite.js | Shashwat Kandadai and others | MIT, text in the file |
+| `vendor/qrcode.min.js`, qrcode-generator | Kazuhiko Arase | MIT, `vendor/licenses/qrcode-generator.txt` |
 | `icons.js`, Phosphor Icons | Phosphor Icons | MIT, `vendor/licenses/phosphor.txt` |
 
 ## Data
@@ -27,7 +28,12 @@ Every file in `data/k/` names its source and licence in its own `source` and `li
 |---|---|---|
 | Milky Way | Axel Mellinger, through Stellarium | credited; no separate licence recorded |
 | Moon and Sun | LROC, SDO HMI, Ruslan Kabatsayev | CC BY-SA 4.0 |
-| Planets | James Hastings-Trew, Oleg Pluton, NASA/JPL, through Stellarium | as given there |
+| Jupiter (`img/h/`) | Askaniy Anpilogov, from pictures of NASA, JPL-Caltech, SSI, SwRI, MSSS, ASI, INAF, JIRAM and Björn Jónsson, through CelestiaContent; colours adjusted | CC BY 3.0 |
+| Saturn (`img/h/`) | Askaniy Anpilogov, from pictures of NASA, JPL-Caltech and Björn Jónsson, through CelestiaContent; colours adjusted | CC BY 3.0 |
+| Neptune (`img/h/`) | ItzImcool, from pictures of NASA and JPL, through CelestiaContent; colours adjusted | CC BY 4.0 |
+| Io (`img/h/`) | ItzImcool, from pictures of NASA, JPL-Caltech, ASI, USGS, SwRI, MSSS, G. Eichstädt, J. Perry, J. Rogers and AstroChara, through CelestiaContent; colours adjusted | CC BY 4.0 |
+| Mars (`img/h/`) | NASA 3D Resources; colours adjusted | free of copyright |
+| Other planets | James Hastings-Trew, Oleg Pluton, NASA/JPL, through Stellarium | as given there |
 | Vesta | USGS, coloured by RVS | public domain |
 | Earth | NASA Blue Marble and Black Marble, Natural Earth | public domain |
 | Galilean moons, Pluto | Oleg Pluton, Kexitt, John van Vliet, RVS | CC BY 4.0, CC BY-SA |
@@ -36,4 +42,5 @@ Every file in `data/k/` names its source and licence in its own `source` and `li
 
 **Pictures without a recorded licence.** For a few photographers `data/credits.json` has a credit and an empty licence: Grasslands Observatory, Plover Hill Observatory, Stephane Dumont, Trevor Gerdes,
 Maxime Spano, Kees Scherer (NGC 2237) and the Digitized Sky Survey (M39). They came with Stellarium. The GPL of this project does not cover them, and nothing here gives you rights in them.
+The share pictures the app makes never contain them; such an object is shown as its place among the stars.
 If you hold the rights to a picture and want it removed, open an issue.

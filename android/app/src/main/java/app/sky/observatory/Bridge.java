@@ -300,22 +300,42 @@ public final class Bridge {
         });
     }
 
-    @JavascriptInterface public void shareExport(String name, String mime, final String base64) {
+    @JavascriptInterface public void shareExport(String name, String mime, String base64) { shareImage(name, mime, base64, null, null); }
+
+    /** A picture with words beside it. Some apps take only one of the two, so the page also offers to copy the words. */
+    @JavascriptInterface public void shareImage(String name, String mime, final String base64, final String text, final String title) {
         if (!trusted) return;
         final String n = Pure.exportName(name), type = type(mime, n);
         work("share", n, new Job() {
             @Override public void run() throws IOException {
-                final Uri u = Files.stage(a, Files.fromBase64(base64), n);
-                ui(new Runnable() {
-                    @Override public void run() {
-                        try {
-                            Files.share(a, u, type);
-                            saved("share", n, null, 0);
-                        } catch (ActivityNotFoundException e) {
-                            saved("share", n, "no_app", R.string.no_app);
-                        }
-                    }
-                });
+                sheet(n, Files.stage(a, Files.fromBase64(base64), n), type, text, title);
+            }
+        });
+    }
+
+    @JavascriptInterface public void shareText(String text) {
+        if (trusted && text != null && !text.isEmpty()) sheet("text", null, "text/plain", text, null);
+    }
+
+    @JavascriptInterface public void copyText(final String text) {
+        if (!trusted || text == null) return;
+        ui(new Runnable() {
+            @Override public void run() {
+                android.content.ClipboardManager c = (android.content.ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (c != null) c.setPrimaryClip(android.content.ClipData.newPlainText("Sky Above", text));
+            }
+        });
+    }
+
+    private void sheet(final String n, final Uri u, final String type, final String text, final String title) {
+        ui(new Runnable() {
+            @Override public void run() {
+                try {
+                    Files.share(a, u, type, text, title);
+                    saved("share", n, null, 0);
+                } catch (ActivityNotFoundException e) {
+                    saved("share", n, "no_app", R.string.no_app);
+                }
             }
         });
     }

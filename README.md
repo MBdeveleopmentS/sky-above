@@ -47,6 +47,15 @@
 
 </div>
 
+<img src="docs/media/share-he.webp" width="100%" alt="חמש תמונות לשיתוף: שבתאי, ערפילית אוריון, צדק, הירח וביטלג׳וז.">
+
+<div dir="rtl">
+
+### לשתף את מה שמצאת
+כפתור שתף הופך כל עצם או אירוע לתמונה מעוצבת, עם עובדה אמיתית עליו. חמישה עיצובים, לסטורי או לפוסט, בעברית או באנגלית.
+
+</div>
+
 ## <div dir="rtl">הסרט, 36 שניות</div>
 
 <a href="https://github.com/MBdeveleopmentS/sky-above/raw/main/docs/media/film.mp4"><img src="docs/media/film.webp" width="100%" alt="הסרט, רץ בלי קול"></a>

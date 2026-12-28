@@ -65,7 +65,7 @@ const byId = id => Sky.bodies[id] || Sky.objs.find(o => o.id === id);
 const Recent = { list: () => Sky.store.get('recent', []), add(o) { const l = Recent.list().filter(r => r.id !== o.id); l.unshift({ id: o.id, t: Date.now() }); Sky.store.set('recent', l.slice(0, 120)); }, objs: n => Recent.list().slice(0, n).map(r => byId(r.id)).filter(Boolean) };
 const favBtn = o => { const on = Saved.has(o); return `<button data-a="fav" aria-pressed="${on}" class="${on ? 'on' : ''}" aria-label="${T('שמור', 'Save')}">${on ? ICONF.heart : ICON.heart}<span>${on ? T('שמור', 'Saved') : T('שמור לי', 'Save')}</span></button>`; };
 const subOf = o => [kind(o), LANG === 'he' && o.en !== o.he ? bdi(esc(o.en)) : '', o.desig && o.desig !== o.en ? bdi(esc(o.desig)) : ''].filter(Boolean).join(', ');
-async function shareObj(o) { const l = Core.look({ at: () => Sky.pos(o) }, Sky.now()), t = `${Sky.name(o)}: ${l.alt > 0 ? T(`עכשיו ב${Sky.dirName(l.az)}, בגובה ${Math.round(l.alt)}°`, `now ${Sky.dirName(l.az)}, ${Math.round(l.alt)}° up`) : T('עכשיו מתחת לאופק', 'below the horizon now')} (${T(Sky.place.name, Sky.place.en || Sky.place.name)}, ${fmt(Sky.now(), { dateStyle: 'short', timeStyle: 'short' })})`; try { if (window.Native && Native.shareExport) { Native.shareExport('sky.txt', 'text/plain', btoa(unescape(encodeURIComponent(t)))); return; } if (navigator.share) return await navigator.share({ text: t }); await navigator.clipboard.writeText(t); toast(T('הטקסט הועתק.', 'Copied.')); } catch (e) { if (e.name !== 'AbortError') toast(T('אי אפשר לשתף מכאן.', 'Sharing is not available here.')); } }
+const shareObj = o => Share.open(o);
 
 /** A small sheet over the map: enough to know what it is and where. Pull up or tap for everything. */
 function peek(o) {

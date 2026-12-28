@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.6.0 · 2026-12-29
+- Sharing makes a picture. Five designs to swipe between: full picture, cover, magazine, minimal, and one of your own observation. What you see is the very picture that is sent, in four sizes, in Hebrew or English.
+- Every picture carries a true fact you can change, worked out in the app: how long the light travelled, how many Earths would fit, when the event happens.
+- A message with a direct download link goes with it, and can be edited. The picture can also be saved, the link copied or sent alone, and a scannable download code added. The place never appears unless you turn it on for that picture.
+- Satellites, events and journal entries can be shared too.
+- A shorter home page: one subject, two actions, what is up now with direction and altitude, the weather in one line, and the next event with a reminder button. Your last observation and saved objects appear once you have some.
+- Sharper maps of Jupiter, Saturn, Mars, Neptune and Io.
+
 ## 4.5.0 · 2026-12-28
 - Satellites on the sky map are small models of what they are: the space stations, Hubble, Starlink, Earth observers, rocket stages. They point where they fly and grow as you zoom in, up to their true size.
 - New widget, Coming days: today and the week ahead together.

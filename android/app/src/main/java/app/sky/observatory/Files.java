@@ -99,10 +99,15 @@ final class Files {
         return new Uri.Builder().scheme("content").authority(c.getPackageName() + ".share").appendPath(name).build();
     }
 
-    static void share(Activity a, Uri u, String mime) {
-        Intent i = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        i.setClipData(ClipData.newRawUri(null, u));
+    /** Opens Android's own share sheet. u, text and title may each be null; the user chooses where it goes. */
+    static void share(Activity a, Uri u, String mime, String text, String title) {
+        Intent i = new Intent(Intent.ACTION_SEND).setType(mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (u != null) {
+            i.putExtra(Intent.EXTRA_STREAM, u);
+            i.setClipData(ClipData.newRawUri(title, u)); // carries the read grant, and the preview on Android 10 and later
+        }
+        if (text != null) i.putExtra(Intent.EXTRA_TEXT, text);
+        if (title != null) i.putExtra(Intent.EXTRA_TITLE, title);
         a.startActivity(Intent.createChooser(i, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
     }
 
