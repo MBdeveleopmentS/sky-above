@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.3.0 · 2026-12-28
+- A Forecast tab in the bottom bar.
+- Rain by the minute: when it starts, how long it lasts and how likely it is, from the rain radar around you. A map shows where the rain is going. The home page says so when rain is on its way.
+- Hours and days ahead use the middle value of up to six forecasts, with rain amounts. Rain chances were shown one hour late; fixed.
+- Pictures at the head of every object page. About 105 nebulae, clusters and galaxies had a photo that did not show. New: M32, M43, M84, M86, M87, M110, the Magellanic Clouds and Vesta. Bodies never photographed up close show their real orbit.
+- M40 is now called a double star and M73 a star group.
+
 ## 4.2.2 · 2026-12-28
 - The installation window opens as soon as a new version has been downloaded.
 

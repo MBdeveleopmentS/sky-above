@@ -15,6 +15,9 @@ The program is under the GNU General Public License, version 3 (`LICENSE`). The 
 | Stars (`data/stars.json`, `mid.json`, `t*.json`) | HYG and AT-HYG, David Nash | CC BY-SA 4.0 |
 | Constellation lines and borders | d3-celestial, Olaf Frohn | BSD-3-Clause, `vendor/licenses/d3-celestial.txt` |
 | Exoplanets, meteor showers, pulsars, supernovae, variable stars, Moon sites, some minor bodies, satellite names (`data/k/`) | Stellarium | GPL-2.0-or-later, `vendor/licenses/GPL-2.0.txt` |
+| Weather | Open-Meteo, at run time | CC BY 4.0 |
+| Rain radar | RainViewer, at run time | free for personal, educational and small community use, with credit |
+| Coastline (`data/coast.json`) | Natural Earth | public domain |
 | Nebulae and galaxies (`data/k/ngc.json`) | OpenNGC, Mattia Verga | CC BY-SA 4.0 |
 
 Every file in `data/k/` names its source and licence in its own `source` and `license` fields. The data was selected, converted and shortened for this app.
@@ -25,6 +28,7 @@ Every file in `data/k/` names its source and licence in its own `source` and `li
 | Milky Way | Axel Mellinger, through Stellarium | credited; no separate licence recorded |
 | Moon and Sun | LROC, SDO HMI, Ruslan Kabatsayev | CC BY-SA 4.0 |
 | Planets | James Hastings-Trew, Oleg Pluton, NASA/JPL, through Stellarium | as given there |
+| Vesta | USGS, coloured by RVS | public domain |
 | Earth | NASA Blue Marble and Black Marble, Natural Earth | public domain |
 | Galilean moons, Pluto | Oleg Pluton, Kexitt, John van Vliet, RVS | CC BY 4.0, CC BY-SA |
 | Nebulae, clusters, galaxies | the photographers in `data/credits.json`, through Stellarium | per picture, in the same file |

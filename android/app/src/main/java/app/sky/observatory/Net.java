@@ -1,6 +1,7 @@
 package app.sky.observatory;
 
 import android.content.Context;
+import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -54,9 +55,10 @@ final class Net {
                     continue;
                 }
                 InputStream in = status >= HttpURLConnection.HTTP_BAD_REQUEST ? c.getErrorStream() : c.getInputStream();
-                String body = in == null ? "" : read(in, end);
-                if (body == null) { fail(id, "large", R.string.net_large); return; }
-                out.emit("http", "id", id, "status", status, "body", body);
+                byte[] raw = in == null ? new byte[0] : read(in, end);
+                if (raw == null) { fail(id, "large", R.string.net_large); return; }
+                boolean picture = String.valueOf(c.getContentType()).startsWith("image/"); // radar pictures; text otherwise
+                out.emit("http", "id", id, "status", status, "b64", picture, "body", picture ? Base64.encodeToString(raw, Base64.NO_WRAP) : new String(raw, "UTF-8"));
                 return;
             }
         } catch (IOException e) {
@@ -71,7 +73,7 @@ final class Net {
     }
 
     /** Null when over the cap (counted after decompression). */
-    private static String read(InputStream in, long end) throws IOException {
+    private static byte[] read(InputStream in, long end) throws IOException {
         try {
             ByteArrayOutputStream b = new ByteArrayOutputStream(65536);
             byte[] buf = new byte[32768];
@@ -80,7 +82,7 @@ final class Net {
                 if (System.nanoTime() > end) throw new IOException("time limit");
                 b.write(buf, 0, n);
             }
-            return b.toString("UTF-8");
+            return b.toByteArray();
         } finally {
             in.close();
         }

@@ -281,7 +281,7 @@
 
   const dtype = {
     g: 'galaxy', s: 'spiral galaxy', s0: 'lenticular galaxy', sd: 'dwarf galaxy', e: 'elliptical galaxy', i: 'irregular galaxy', oc: 'open cluster', gc: 'globular cluster',
-    en: 'emission nebula', bn: 'nebula', sfr: 'star-forming region', rn: 'reflection nebula', pn: 'planetary nebula', snr: 'supernova remnant', dn: 'dark nebula', pos: 'star cloud'
+    en: 'emission nebula', bn: 'nebula', sfr: 'star-forming region', rn: 'reflection nebula', pn: 'planetary nebula', snr: 'supernova remnant', dn: 'dark nebula', pos: 'star cloud', dbl: 'double star', ast: 'star group'
   };
 
   root.EN = { star, con, body, jmoon, dso, dtype };

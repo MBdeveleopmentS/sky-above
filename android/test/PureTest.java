@@ -46,7 +46,7 @@ public final class PureTest {
         // hosts
         for (String ok : new String[] {"https://api.open-meteo.com/v1/forecast?a=1", "https://celestrak.org", "https://ssd-api.jpl.nasa.gov:443/x",
             "https://celestrak.org?x", "https://services.swpc.noaa.gov/products/a.json",
-            "https://overpass-api.de/api/interpreter?data=x", "https://he.wikipedia.org/w/api.php?x", "https://images-api.nasa.gov/search?q=x"}) eq(true, Pure.hostAllowed(ok));
+            "https://overpass-api.de/api/interpreter?data=x", "https://he.wikipedia.org/w/api.php?x", "https://images-api.nasa.gov/search?q=x", "https://api.rainviewer.com/public/weather-maps.json", "https://tilecache.rainviewer.com/v2/radar/a/512/7/32.0/34.8/2/0_0.png"}) eq(true, Pure.hostAllowed(ok));
         for (String bad : new String[] {null, "", "http://celestrak.org/", "https://celestrak.org.evil.com/", "https://celestrak.org@evil.com/",
             "https://celestrak.org:443@evil.com/", "https://celestrak.org:8443/", "https://celestrak.org\\@evil.com/", "https://evil.com/https://celestrak.org/",
             "https://x.celestrak.org/", "HTTPS://celestrak.org/", "https://celestrak.org/a b", "https://celestrak.org/\n", "file:///etc/hosts",

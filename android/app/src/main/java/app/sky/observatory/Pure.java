@@ -15,7 +15,7 @@ final class Pure {
     private static final String[] HOSTS = {
         "api.open-meteo.com", "celestrak.org", "ssd-api.jpl.nasa.gov",
         "services.swpc.noaa.gov", "overpass-api.de", "en.wikipedia.org", "he.wikipedia.org",
-        "images-api.nasa.gov"
+        "images-api.nasa.gov", "api.rainviewer.com", "tilecache.rainviewer.com"
     };
 
     private Pure() {}

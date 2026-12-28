@@ -97,6 +97,6 @@ with sync_playwright() as p:
         E(js+';null');pg.wait_for_timeout(900);r=E("($('sheet').textContent+$('bar').textContent).replace(/עברית/g,'').match(/[א-ת][א-ת ]+/g)");allowed=n in('star','planet');ok('English '+n,not r or (allowed and len(r)<=2),(r or [])[:4])
     ok('English layout is left to right',E("document.dir")=='ltr');ok('no page errors in English',not pg.errs,pg.errs[:2])
     # offline: nothing essential comes from another host
-    pg=page();reqs=[];pg.on('request',lambda q:reqs.append(q.url));pg.reload();pg.wait_for_timeout(4000);ext=[u for u in reqs if '127.0.0.1' not in u and not u.startswith(('blob:','data:'))];ok('only optional data comes from outside',all('open-meteo' in u or 'celestrak' in u for u in ext),ext[:3])
+    pg=page();reqs=[];pg.on('request',lambda q:reqs.append(q.url));pg.reload();pg.wait_for_timeout(4000);ext=[u for u in reqs if '127.0.0.1' not in u and not u.startswith(('blob:','data:'))];ok('only optional data comes from outside',all('open-meteo' in u or 'celestrak' in u or 'rainviewer.com' in u for u in ext),ext[:3])
     b.close()
 print('\nFAILED: '+', '.join(fails) if fails else '\nAll passed');sys.exit(1 if fails else 0)

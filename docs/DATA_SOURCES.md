@@ -8,6 +8,8 @@ Each file in `data/k/` holds its own `source`, `license` and `retrieved`. The ap
 | Constellation lines | d3-celestial | bundled |
 | Milky Way, photographs, maps | see Settings and the head of `explore3d.js` | bundled |
 | Satellite orbits | CelesTrak | downloaded |
+| Rain radar, last two hours | RainViewer; free for personal, educational and small community use, with credit | downloaded, position rounded to 0.1° |
+| Five models for rain, cloud and temperature (ECMWF, ICON, GFS, Météo-France, UK Met Office) | Open-Meteo (CC BY 4.0) | downloaded |
 | Weather, elevation (Copernicus 90 m) | Open-Meteo (CC BY 4.0) | downloaded |
 | Buildings | OpenStreetMap through Overpass (ODbL) | downloaded on request |
 | Articles | Wikipedia, Hebrew and English (CC BY-SA 4.0) | downloaded when a page is opened |

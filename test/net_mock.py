@@ -1,5 +1,7 @@
 """Replies shaped like the real services (checked by hand against the live ones on 27 Dec 2026), for tests only. Texts here are placeholders."""
-import json,time,re,os,math
+import json,time,re,os,math,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import radar_mock
 from urllib.parse import urlparse,parse_qs
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HE="""צדק הוא כוכב הלכת החמישי מהשמש והגדול במערכת השמש. זהו טקסט בדיקה בלבד, והוא מחליף כאן את הערך מוויקיפדיה.
@@ -29,10 +31,12 @@ EN="""The object is placeholder text for a test. It stands in for the encycloped
 must not appear"""
 def weather():
     t0=int(time.time()//86400*86400);n=168;w=lambda a,b,p=24,o=0:[round(a+b*math.sin((i+o)/p*6.2832),1) for i in range(n)]
-    h={'time':[t0+i*3600 for i in range(n)],'temperature_2m':w(14,4.5,24,-8),'relative_humidity_2m':[int(x) for x in w(66,14,24,4)],'dew_point_2m':w(8.5,1.5),'precipitation_probability':[0 if i<60 else 55 for i in range(n)],'surface_pressure':w(1011,2,60),'cloud_cover':[int(max(0,min(100,x))) for x in w(34,38,31)],'cloud_cover_low':[int(max(0,x)) for x in w(8,8,31)],'cloud_cover_mid':[int(max(0,x)) for x in w(12,12,31)],'cloud_cover_high':[int(max(0,x)) for x in w(24,24,31)],'visibility':[int(x) for x in w(22000,5000)],'wind_speed_10m':w(9,5),'wind_gusts_10m':w(17,8),'wind_speed_250hPa':w(120,40,50),'uv_index':[max(0,x) for x in w(0,3.4,24,-6)],'weather_code':[(0 if x<25 else 2 if x<65 else 3) if i<60 else 61 for i,x in enumerate(w(34,38,31))]}
+    h={'time':[t0+i*3600 for i in range(n)],'temperature_2m':w(14,4.5,24,-8),'relative_humidity_2m':[int(x) for x in w(66,14,24,4)],'dew_point_2m':w(8.5,1.5),'precipitation_probability':[0 if i<60 else 55 for i in range(n)],'precipitation':[0 if i<60 else .7 for i in range(n)],'apparent_temperature':w(13,4.5,24,-8),'wind_direction_10m':[290]*n,'surface_pressure':w(1011,2,60),'cloud_cover':[int(max(0,min(100,x))) for x in w(34,38,31)],'cloud_cover_low':[int(max(0,x)) for x in w(8,8,31)],'cloud_cover_mid':[int(max(0,x)) for x in w(12,12,31)],'cloud_cover_high':[int(max(0,x)) for x in w(24,24,31)],'visibility':[int(x) for x in w(22000,5000)],'wind_speed_10m':w(9,5),'wind_gusts_10m':w(17,8),'wind_speed_250hPa':w(120,40,50),'uv_index':[max(0,x) for x in w(0,3.4,24,-6)],'weather_code':[(0 if x<25 else 2 if x<65 else 3) if i<60 else 61 for i,x in enumerate(w(34,38,31))]}
     return {'latitude':32,'longitude':34.7,'utc_offset_seconds':7200,'current':{'time':int(time.time()//900*900),'interval':900,'temperature_2m':16.4,'apparent_temperature':15.2,'weather_code':2,'is_day':0,'relative_humidity_2m':64,'wind_speed_10m':8.2,'wind_direction_10m':292},'hourly':h,'daily':{'time':[t0+i*86400 for i in range(7)],'weather_code':[2,0,61,80,3,1,0],'temperature_2m_max':[19,20,16,15,17,18,19],'temperature_2m_min':[10,9,11,9,8,8,9],'precipitation_probability_max':[0,5,80,60,20,5,0]}}
 def reply(url):
     u=urlparse(url);q=parse_qs(u.query);h=u.hostname or ''
+    if h.endswith('rainviewer.com'): return radar_mock.reply(url)
+    if h=='api.open-meteo.com' and 'models=' in u.query: return 200,'application/json',json.dumps(radar_mock.models(weather()))
     if h=='api.open-meteo.com' and 'forecast' in u.path: return 200,'application/json',json.dumps(weather())
     if h.endswith('wikipedia.org'):
         t=q.get('titles',[''])[0].split('|')
@@ -52,4 +56,4 @@ def install(page,log=None):
         x=reply(r.request.url)
         if log is not None: log.append(r.request.url)
         r.fulfill(status=x[0],content_type=x[1],body=x[2],headers={'Access-Control-Allow-Origin':'*'}) if x else r.abort()
-    page.route(re.compile(r'https://(api\.open-meteo\.com|.*wikipedia\.org|.*wikimedia\.org|images-api\.nasa\.gov|images-assets\.nasa\.gov)/.*'),f)
+    page.route(re.compile(r'https://(api\.open-meteo\.com|.*rainviewer\.com|.*wikipedia\.org|.*wikimedia\.org|images-api\.nasa\.gov|images-assets\.nasa\.gov)/.*'),f)

@@ -15,7 +15,10 @@ The map turns with the phone and shows what lies in that direction, for your pla
 
 <img src="docs/media/when-en.webp" width="100%" alt="What. When. Where. Eclipses, meteors, the station, with a reminder beforehand.">
 
-### Events and weather
+### Forecast by the minute
+“Rain in 20 minutes, for about half an hour”: the app reads the rain radar around you, works out on the phone where the rain is going, and shows it on a map. Hours and days ahead use the middle value of several models.
+
+### Events and observing
 Eclipses, meteor showers, space station passes and meetings of the Moon and planets, calculated for your place. An hourly cloud forecast tells you when tonight is best.
 
 <img src="docs/media/deep-en.webp" width="100%" alt="Go deeper. 110 Messier objects, a Moon atlas and a 3D solar system.">
@@ -45,7 +48,7 @@ For comparison, the Moon is about 1,800 arcseconds wide. [More on accuracy and l
 3. That is all. At every opening the app looks for a new version, downloads it and opens the installation window. This can be turned off in Settings.
 
 ## Your privacy
-Photos and the journal stay on the phone. There is no account, no tracking and no server of ours. The forecast gets a position rounded to about 1 km. Buildings and terrain around you, only when you ask for them, get one rounded to about 100 m.
+Photos and the journal stay on the phone. There is no account, no tracking and no server of ours. The forecast gets a position rounded to about 1 km, and the rain radar one rounded to about 10 km. Buildings and terrain around you, only when you ask for them, get one rounded to about 100 m.
 
 ## For developers
 JavaScript and WebGL 2 without interface libraries or a bundler, inside a small Java shell.
@@ -53,10 +56,10 @@ JavaScript and WebGL 2 without interface libraries or a bundler, inside a small 
 ```sh
 node --test test/*.test.js      # calculations
 android/test/run.sh             # Java that needs no Android
-android/build.sh 14 4.2.2       # the APK; android/README.md lists what it needs
+android/build.sh 15 4.3.0       # the APK; android/README.md lists what it needs
 ```
 
 [Changelog](CHANGELOG.md) · [Architecture](ARCHITECTURE.md) · [Android](android/README.md) · [Data sources](docs/DATA_SOURCES.md)
 
 ## Licence
-The code is under [GPL-3.0](LICENSE). Data, photographs, libraries and the fonts keep their own licences, and some photographs have none recorded: [full list](NOTICE.md). Andromeda photograph on this page: LEE ang and HG731GZ, CC BY 3.0. The weather in the screens is sample data.
+The code is under [GPL-3.0](LICENSE). Data, photographs, libraries and the fonts keep their own licences, and some photographs have none recorded: [full list](NOTICE.md). Andromeda photograph on this page: LEE ang and HG731GZ, CC BY 3.0. The weather in the screens is sample data. Forecast: Open-Meteo. Rain radar: [RainViewer](https://www.rainviewer.com/).
