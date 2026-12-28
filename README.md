@@ -57,7 +57,7 @@
 ## התקנה ועדכונים
 1. מורידים את [קובץ ההתקנה](https://raw.githubusercontent.com/MBdeveleopmentS/sky-above/updates/sky-above.apk) בטלפון ופותחים אותו.
 2. מאשרים התקנה ממקור לא מוכר, אם אנדרואיד שואל.
-3. זהו. בכל פתיחה האפליקציה בודקת אם יש גרסה חדשה ומורידה אותה. אפשר לכבות בהגדרות.
+3. זהו. בכל פתיחה האפליקציה בודקת אם יש גרסה חדשה, מורידה אותה ומציגה חלון התקנה. אפשר לכבות בהגדרות.
 
 ## הפרטיות שלך
 התמונות והיומן נשארים בטלפון. אין חשבון, אין מעקב ואין שרת של האפליקציה. לתחזית נשלח מיקום מעוגל לקילומטר בערך. לטעינת בניינים ושטח סביבך, רק אם מבקשים אותה, נשלח מיקום מעוגל ל-100 מטר בערך.
@@ -70,7 +70,7 @@ JavaScript ו-WebGL 2 בלי ספריות ממשק ובלי bundler, בתוך מ
 ```sh
 node --test test/*.test.js      # calculations
 android/test/run.sh             # Java that needs no Android
-android/build.sh 13 4.2.1       # the APK; android/README.md lists what it needs
+android/build.sh 14 4.2.2       # the APK; android/README.md lists what it needs
 ```
 
 <div dir="rtl">

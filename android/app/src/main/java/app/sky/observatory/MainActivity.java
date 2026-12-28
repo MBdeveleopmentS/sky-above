@@ -405,7 +405,7 @@ public final class MainActivity extends Activity {
         locator.onStop();
         speech.stop();
         if (web != null) web.onPause();
-        updates.onStop(asking || (chrome != null && chrome.picking()));
+        updates.onStop();
         super.onStop();
     }
 

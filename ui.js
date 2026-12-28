@@ -45,7 +45,7 @@ const UI = (() => {
   function stage(build, onClose) { const d = document.createElement('div'); d.className = 'stage'; d.innerHTML = '<div style="position:absolute;inset:0;padding-top:var(--st);padding-bottom:var(--sb)"></div>'; document.body.append(d); Sky.pause(true); const end = () => { if (!d.isConnected) return false; onClose && onClose(); d.remove(); stages.pop(); root(); Sky.pause(B.contains('tall') && innerWidth < 820); return true; }; stages.push(end); root(); build(d.lastChild, end); return end; }
   const stages = [];
   /** A sheet over the screens: back closes it first. */ function over(end) { const f = () => { const i = stages.indexOf(f); if (i >= 0) stages.splice(i, 1); root(); return end(); }; stages.push(f); root(); return f; }
-  /** Tells Android when one more "back" would leave the app, so that it can show its own preview of leaving. */ function root() { try { window.Native && Native.atRoot && Native.atRoot(cur === 'home' && stack.length < 2 && !stages.length); } catch { } typeof Update !== 'undefined' && Update.hold(cur, tab); }
+  /** Tells Android when one more "back" would leave the app, so that it can show its own preview of leaving. */ function root() { try { window.Native && Native.atRoot && Native.atRoot(cur === 'home' && stack.length < 2 && !stages.length); } catch { } }
   return { stash, restore, show, go, replace, over, get turn() { return turn; }, get over_() { return stages.length; }, get deep() { return stack.length; }, back: () => stages.length ? stages[stages.length - 1]() : back(), again, close, nav, stage, get tab() { return tab; }, get cur() { return cur; }, up(v = true) { $('sheet').classList.toggle('up', v); } };
 })();
 

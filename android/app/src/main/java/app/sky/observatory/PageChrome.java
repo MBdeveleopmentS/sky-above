@@ -21,8 +21,6 @@ final class PageChrome extends WebChromeClient {
 
     PageChrome(MainActivity a) { activity = a; }
 
-    boolean picking() { return picking != null; }
-
     @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); }
 
     @Override public void onPermissionRequest(final PermissionRequest r) {

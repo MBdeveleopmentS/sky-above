@@ -10,8 +10,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.net.ConnectivityManager;
 import android.os.Build;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 import java.io.File;
 import java.io.FileInputStream;
@@ -27,12 +25,12 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Keeps the GitHub version up to date. Every opening looks for a new version and downloads it at once. On Android 12 and up it is
- * installed when the user leaves the app; when Android wants a confirmation, the page asks for it the next time. Android itself
- * refuses a package that is not signed with this app's key.
+ * Keeps the GitHub version up to date. Every opening looks for a new version and downloads it at once, and then Android's own
+ * installation window opens. Someone who says no is asked again a day later. Android itself refuses a package that is not signed
+ * with this app's key.
  */
 final class Updates {
-    private static final long AGAIN_MS = 30 * 60000L, SETTLE_MS = 8000;
+    private static final long AGAIN_MS = 30 * 60000L, NO_MS = 24 * 3600000L;
     private static volatile Updates live;
 
     private final MainActivity a;
@@ -40,11 +38,10 @@ final class Updates {
     private final Context ctx;
     private final SharedPreferences prefs;
     private final File dir;
-    private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService work = Executors.newSingleThreadExecutor();
     private volatile String state = "idle", version = "", notes = "{}";
     private volatile int code, percent;
-    private volatile boolean closed, visible, byHand, hold;
+    private volatile boolean closed, visible, byHand, again;
     private long checkedAt = -AGAIN_MS;
 
     Updates(MainActivity a, Emitter out) {
@@ -60,18 +57,11 @@ final class Updates {
 
     void onStart() {
         visible = true;
-        main.removeCallbacks(quietly);
+        if (again) { again = false; install(); }
         if (prefs.getBoolean("auto", true) && android.os.SystemClock.elapsedRealtime() - checkedAt >= AGAIN_MS) check(false);
     }
 
-    /** busy: a file picker or a permission question covers the app, and it is about to come back. */
-    void onStop(boolean busy) {
-        visible = false;
-        if (!busy && !hold && "ready".equals(state) && Build.VERSION.SDK_INT >= 31 && prefs.getBoolean("auto", true) && prefs.getInt("ask", 0) != code) main.postDelayed(quietly, SETTLE_MS);
-    }
-
-    /** True while the page holds something unfinished, such as a half-written note. */
-    void hold(boolean on) { hold = on; }
+    void onStop() { visible = false; }
 
     void destroy() {
         closed = true;
@@ -89,7 +79,11 @@ final class Updates {
             "code", code, "percent", percent, "notes", notes, "ask", ask()));
     }
 
-    private boolean ask() { return "ready".equals(state) && (Build.VERSION.SDK_INT < 31 || prefs.getInt("ask", 0) == code); }
+    /** Whether the installation window may open by itself: not within a day of a "no" to the same version. */
+    private boolean ask() {
+        long since = System.currentTimeMillis() - prefs.getLong("noAt", 0);
+        return "ready".equals(state) && !(prefs.getInt("no", 0) == code && since >= 0 && since < NO_MS);
+    }
 
     void check(final boolean byUser) {
         if ("downloading".equals(state) || "checking".equals(state)) return;
@@ -97,13 +91,7 @@ final class Updates {
         run(new Runnable() { @Override public void run() { look(byUser); } });
     }
 
-    void install() { run(new Runnable() { @Override public void run() { commit(true); } }); }
-
-    private final Runnable quietly = new Runnable() {
-        @Override public void run() {
-            if (!visible && !closed) Updates.this.run(new Runnable() { @Override public void run() { if (!visible) commit(false); } });
-        }
-    };
+    void install() { run(new Runnable() { @Override public void run() { commit(); } }); }
 
     private void run(Runnable r) {
         try { work.execute(r); } catch (RejectedExecutionException ignored) { /* closing */ }
@@ -195,17 +183,19 @@ final class Updates {
 
     // ---- install ----
 
-    private void commit(boolean byUser) {
+    private void commit() {
         File f = new File(dir, code + ".apk");
         if (!"ready".equals(state) || !f.isFile()) return;
-        PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
+        if (!visible) { again = true; return; } // back in a moment: onStart goes on
+        PackageManager pm = ctx.getPackageManager();
+        PackageInstaller pi = pm.getPackageInstaller();
         int id = -1;
         try {
             for (PackageInstaller.SessionInfo s : pi.getMySessions()) pi.abandonSession(s.getSessionId());
             PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             p.setAppPackageName(ctx.getPackageName());
             p.setSize(f.length());
-            if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(byUser ? PackageInstaller.SessionParams.USER_ACTION_REQUIRED : PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+            if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
             id = pi.createSession(p);
             try (PackageInstaller.Session s = pi.openSession(id)) {
                 try (InputStream in = new FileInputStream(f); OutputStream to = s.openWrite("sky", 0, f.length())) {
@@ -213,46 +203,41 @@ final class Updates {
                     for (int n; (n = in.read(buf)) >= 0; ) to.write(buf, 0, n);
                     s.fsync(to);
                 }
-                Intent i = new Intent(ctx, UpdateReceiver.class).putExtra("code", code).putExtra("byUser", byUser);
-                if (!byUser && visible) { s.abandon(); return; } // the user came back in the meantime
+                Intent i = new Intent(ctx, UpdateReceiver.class).putExtra("code", code).putExtra("allowed", pm.canRequestPackageInstalls());
                 s.commit(PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)).getIntentSender());
             }
         } catch (IOException | RuntimeException e) {
             Log.w("Sky", "install", e);
             if (id >= 0) try { pi.abandonSession(id); } catch (RuntimeException ignored) { /* already gone */ }
-            failed(ctx, code, byUser);
+            failed(ctx, code);
         }
     }
 
     @SuppressWarnings("deprecation")
     static void result(Context c, Intent i) {
         int status = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE), code = i.getIntExtra("code", 0);
-        boolean byUser = i.getBooleanExtra("byUser", false);
         Updates u = live;
         if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent ask = i.getParcelableExtra(Intent.EXTRA_INTENT);
-            if (byUser && ask != null && u != null && u.visible) {
-                try {
-                    u.a.startActivity(ask);
-                } catch (RuntimeException e) {
-                    Log.w("Sky", "confirm", e);
-                    failed(c, code, true);
-                }
-            } else {
-                c.getSharedPreferences("update", Context.MODE_PRIVATE).edit().putInt("ask", code).apply(); // the page asks next time
+            if (ask == null || u == null || !u.visible) return; // the next opening offers it again
+            try {
+                u.a.startActivity(ask);
+            } catch (RuntimeException e) {
+                Log.w("Sky", "confirm", e);
+                failed(c, code);
             }
-        } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED) {
-            Log.i("Sky", "update not wanted now");
+        } else if (status == PackageInstaller.STATUS_FAILURE_ABORTED && u != null && !i.getBooleanExtra("allowed", true) && c.getPackageManager().canRequestPackageInstalls()) {
+            u.install(); // the first time: the user has just allowed this app to install, and the window closed meanwhile
         } else if (status != PackageInstaller.STATUS_SUCCESS) {
             Log.w("Sky", "install status " + status + " " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE));
-            failed(c, code, byUser);
+            failed(c, code);
         }
     }
 
-    /** A quiet try that failed is not repeated: from now on the user is asked. */
-    private static void failed(Context c, int code, boolean byUser) {
-        c.getSharedPreferences("update", Context.MODE_PRIVATE).edit().putInt("ask", code).apply();
+    /** Declined or impossible: the window does not open by itself again for a day. About still offers it. */
+    private static void failed(Context c, int code) {
+        c.getSharedPreferences("update", Context.MODE_PRIVATE).edit().putInt("no", code).putLong("noAt", System.currentTimeMillis()).apply();
         Updates u = live;
-        if (byUser && u != null && !u.closed) u.out.emit("update", "state", "notInstalled", "version", u.version, "percent", 100, "notes", "{}", "ask", true, "byHand", true);
+        if (u != null && !u.closed) u.out.emit("update", "state", "notInstalled", "version", u.version, "percent", 100, "notes", "{}", "ask", false, "byHand", true);
     }
 }

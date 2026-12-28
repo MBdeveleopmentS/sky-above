@@ -138,8 +138,6 @@ public final class Bridge {
 
     @JavascriptInterface public void updateConfig(boolean auto, boolean wifi) { if (trusted) a.updates.config(auto, wifi); }
 
-    @JavascriptInterface public void updateHold(boolean on) { if (trusted) a.updates.hold(on); }
-
     // ---- network ----
 
     @JavascriptInterface public void http(String id, String url) { if (trusted) a.net.get(id, url); }

@@ -34,8 +34,8 @@ Each update needs a higher versionCode.
 
 ## Updates (direct edition)
 Code: `app/src/direct/java`. At every opening the app reads `update.json` from the `updates` branch and downloads a newer version at once. It checks the size, the SHA-256, the package name,
-the version and the signing certificate; Android checks the certificate again. An interrupted download goes on from where it stopped. On Android 12 and up the app asks for an installation without
-a question, a few seconds after the user leaves it. When Android wants a confirmation, or on older versions, the page asks at the next opening. Publishing a version: `tools/release.sh`.
+the version and the signing certificate; Android checks the certificate again. An interrupted download goes on from where it stopped. Then Android's installation window opens.
+It waits while something is being written, photographed or measured, and someone who declines is not asked again about that version for a day. Publishing a version: `tools/release.sh`.
 If you fork the project, change `android/REPO` and sign with your own key.
 
 ## Permissions
@@ -48,7 +48,7 @@ Asked at the moment of use; the app works without any of them.
 | POST_NOTIFICATIONS (13+) | alerts you schedule |
 | WRITE_EXTERNAL_STORAGE (8 and 9 only) | saving to Pictures and Downloads |
 | INTERNET, ACCESS_NETWORK_STATE | weather, satellite orbits, solar activity, articles |
-| REQUEST_INSTALL_PACKAGES, UPDATE_PACKAGES_WITHOUT_USER_ACTION (direct edition only) | installing the app's own updates |
+| REQUEST_INSTALL_PACKAGES (direct edition only) | installing the app's own updates |
 | RECEIVE_BOOT_COMPLETED, VIBRATE | alerts survive a restart; short vibration |
 
 No exact-alarm, microphone, background location or media-reading permission.

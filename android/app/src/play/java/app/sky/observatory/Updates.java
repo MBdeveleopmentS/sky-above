@@ -4,11 +4,10 @@ package app.sky.observatory;
 final class Updates {
     Updates(MainActivity a, Emitter out) {}
     void onStart() {}
-    void onStop(boolean busy) {}
+    void onStop() {}
     void check(boolean byUser) {}
     void install() {}
     void config(boolean auto, boolean wifi) {}
-    void hold(boolean on) {}
     void destroy() {}
     String state() { return Pure.json(Pure.map("on", false, "repo", Channel.REPO)); }
 }
