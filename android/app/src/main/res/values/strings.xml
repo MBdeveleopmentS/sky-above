@@ -29,4 +29,29 @@
     <string name="net_blocked">Address not allowed</string>
     <string name="net_failed">No connection to the server</string>
     <string name="net_large">The response is too large</string>
+    <string name="rain_name">Rain alerts</string>
+    <string name="rain_desc">When rain is on its way to you</string>
+    <string name="w_forecast">Forecast</string>
+    <string name="w_rain">Rain</string>
+    <string name="w_tonight">Tonight</string>
+    <string name="w_moon">The Moon</string>
+    <string name="w_sky">The sky now</string>
+    <string name="w_article">Sky encyclopedia</string>
+    <string name="w_station">Space station</string>
+    <string name="w_event">Next event</string>
+    <string name="wd_forecast">The weather, when it rains, and the coming hours</string>
+    <string name="wd_rain">The next hour and a half, from radar</string>
+    <string name="wd_tonight">What to see, when and where</string>
+    <string name="wd_moon">How it looks, and when it rises</string>
+    <string name="wd_sky">The stars above you at this moment</string>
+    <string name="wd_article">A photograph and a story, changing through the day</string>
+    <string name="wd_station">The next pass above you</string>
+    <string name="wd_event">Days left to an eclipse, meteor shower or meeting</string>
+    <string name="update_name">App updates</string>
+    <string name="update_desc">Downloading a new version that you approved</string>
+    <string name="update_busy" formatted="false">Downloading version %s</string>
+    <string name="update_wait">Waiting for the internet</string>
+    <string name="update_stop">Stop</string>
+    <string name="update_ready" formatted="false">Version %s is ready</string>
+    <string name="update_tap">Tap to install</string>
 </resources>

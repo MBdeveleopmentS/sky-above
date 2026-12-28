@@ -85,7 +85,7 @@ public final class MainActivity extends Activity {
         if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) takeLink(getIntent());
         web.loadUrl(Pure.ORIGIN + "/");
         new Thread("sky-alerts") { // force-stop clears alarms, so arm them again at every start
-            @Override public void run() { Alerts.run(getApplicationContext()); }
+            @Override public void run() { Alerts.run(getApplicationContext()); RainWatch.rearm(getApplicationContext()); }
         }.start();
     }
 

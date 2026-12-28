@@ -29,4 +29,29 @@
     <string name="net_blocked">הכתובת אינה מותרת</string>
     <string name="net_failed">אין חיבור לשרת</string>
     <string name="net_large">התשובה גדולה מדי</string>
+    <string name="rain_name">התראות גשם</string>
+    <string name="rain_desc">כשגשם בדרך אליך</string>
+    <string name="w_forecast">תחזית</string>
+    <string name="w_rain">גשם</string>
+    <string name="w_tonight">הלילה</string>
+    <string name="w_moon">הירח</string>
+    <string name="w_sky">השמיים עכשיו</string>
+    <string name="w_article">אנציקלופדיית השמיים</string>
+    <string name="w_station">תחנת החלל</string>
+    <string name="w_event">האירוע הבא</string>
+    <string name="wd_forecast">מזג האוויר, מתי הגשם, והשעות הקרובות</string>
+    <string name="wd_rain">השעה וחצי הקרובה, לפי המכ״ם</string>
+    <string name="wd_tonight">מה רואים, מתי ובאיזה כיוון</string>
+    <string name="wd_moon">איך הוא נראה, ומתי הוא זורח</string>
+    <string name="wd_sky">מפת הכוכבים שמעליך ברגע זה</string>
+    <string name="wd_article">תצלום והסבר, מתחלף כמה פעמים ביום</string>
+    <string name="wd_station">המעבר הבא מעליך</string>
+    <string name="wd_event">כמה ימים נשארו לליקוי, למטר או למפגש</string>
+    <string name="update_name">עדכוני האפליקציה</string>
+    <string name="update_desc">הורדה של גרסה חדשה שאישרת</string>
+    <string name="update_busy" formatted="false">מוריד את גרסה %s</string>
+    <string name="update_wait">ממתין לאינטרנט</string>
+    <string name="update_stop">עצור</string>
+    <string name="update_ready" formatted="false">גרסה %s מוכנה</string>
+    <string name="update_tap">לחץ כדי להתקין</string>
 </resources>

@@ -2,6 +2,7 @@ package app.sky.observatory;
 
 import android.app.AlarmManager;
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -101,51 +102,57 @@ final class Alerts {
 
     // ---- notifications ----
 
+    static boolean can(Context c) { return can(c, CHANNEL); }
+
     /** Permission, app switch and channel switch all on. */
-    static boolean can(Context c) {
+    static boolean can(Context c, String channel) {
         if (Build.VERSION.SDK_INT >= 33
             && c.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return false;
-        try {
-            if (!(Boolean) NotificationManager.class.getMethod("areNotificationsEnabled").invoke(nm)) return false;
-            Object ch = NotificationManager.class.getMethod("getNotificationChannel", String.class).invoke(nm, CHANNEL);
-            return ch == null || (Integer) ch.getClass().getMethod("getImportance").invoke(ch) != 0;
-        } catch (Exception e) {
-            return true;
-        }
+        if (nm == null || !nm.areNotificationsEnabled()) return false;
+        NotificationChannel ch = nm.getNotificationChannel(channel);
+        return ch == null || ch.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
-    private static void channel(Context c, NotificationManager nm) throws Exception {
-        Class<?> k = Class.forName("android.app.NotificationChannel");
-        Object ch = k.getConstructor(String.class, CharSequence.class, int.class)
-            .newInstance(CHANNEL, Msg.get(c, R.string.channel_name), 4 /* IMPORTANCE_HIGH */);
-        k.getMethod("setDescription", String.class).invoke(ch, Msg.get(c, R.string.channel_desc));
-        NotificationManager.class.getMethod("createNotificationChannel", k).invoke(nm, ch);
+    static void channel(Context c, NotificationManager nm, String id, int name, int desc, int importance) {
+        NotificationChannel ch = new NotificationChannel(id, Msg.get(c, name), importance);
+        ch.setDescription(Msg.get(c, desc));
+        nm.createNotificationChannel(ch);
+    }
+
+    /** Opens the app, at the link when there is one. */
+    static PendingIntent open(Context c, int n, String to) {
+        String link = Pure.safeLink(to);
+        Intent i = new Intent(c, MainActivity.class).setAction(link == null ? Intent.ACTION_MAIN : Intent.ACTION_VIEW)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        if (link != null) i.setData(Uri.parse(link));
+        return PendingIntent.getActivity(c, n, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static void show(Context c, JSONObject o) {
+        post(c, CHANNEL, o.optString("id"), o.optString("title", Msg.get(c, R.string.app_name)), o.optString("body"), o.optString("link"), o.optLong("at"), 0);
+    }
+
+    /** life: how long it stays, 0 for ever. */
+    static void post(Context c, String channel, String id, String title, String body, String link, long when, long life) {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
-            channel(c, nm);
-            String id = o.optString("id"), body = o.optString("body"), link = Pure.safeLink(o.optString("link"));
-            Intent open = new Intent(c, MainActivity.class).setAction(link == null ? Intent.ACTION_MAIN : Intent.ACTION_VIEW)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            if (link != null) open.setData(Uri.parse(link));
+            boolean rain = channel.equals(RainWatch.CHANNEL);
+            channel(c, nm, channel, rain ? R.string.rain_name : R.string.channel_name, rain ? R.string.rain_desc : R.string.channel_desc, NotificationManager.IMPORTANCE_HIGH);
             int n = id.hashCode();
-            PendingIntent tap = PendingIntent.getActivity(c, n, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            Notification.Builder b = Notification.Builder.class.getConstructor(Context.class, String.class).newInstance(c, CHANNEL);
+            Notification.Builder b = new Notification.Builder(c, channel);
             b.setSmallIcon(R.drawable.ic_notify)
-                .setContentTitle(o.optString("title", Msg.get(c, R.string.app_name)))
+                .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setCategory(Notification.CATEGORY_EVENT)
-                .setWhen(o.optLong("at")).setShowWhen(true)
+                .setWhen(when).setShowWhen(true)
                 .setAutoCancel(true)
-                .setContentIntent(tap);
+                .setContentIntent(open(c, n, link));
+            if (life > 0) b.setTimeoutAfter(life);
             nm.notify(n, b.build());
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             Log.w("Sky", "notification not shown", e);
         }
     }

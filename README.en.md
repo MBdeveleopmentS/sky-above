@@ -21,6 +21,11 @@ The map turns with the phone and shows what lies in that direction, for your pla
 ### Events and observing
 Eclipses, meteor showers, space station passes and meetings of the Moon and planets, calculated for your place. An hourly cloud forecast tells you when tonight is best.
 
+<img src="docs/media/widgets-en.webp" width="100%" alt="Widgets: forecast, rain, tonight, the sky now, the Moon, an encyclopedia, the space station and the next event.">
+
+### On the home screen
+Eight widgets, at any size you like. You can also turn on an alert before rain arrives, which works while the app is closed and the screen is off.
+
 <img src="docs/media/deep-en.webp" width="100%" alt="Go deeper. 110 Messier objects, a Moon atlas and a 3D solar system.">
 
 ### Up close
@@ -45,10 +50,10 @@ For comparison, the Moon is about 1,800 arcseconds wide. [More on accuracy and l
 ## Install and update
 1. Download the [installation file](https://raw.githubusercontent.com/MBdeveleopmentS/sky-above/updates/sky-above.apk) on the phone and open it.
 2. Allow the installation from an unknown source, if Android asks.
-3. That is all. At every opening the app looks for a new version, downloads it and opens the installation window. This can be turned off in Settings.
+3. That is all. At every opening the app looks for a new version and asks whether to download it. The download goes on in the background, and then the installation window opens. This can be turned off in Settings.
 
 ## Your privacy
-Photos and the journal stay on the phone. There is no account, no tracking and no server of ours. The forecast gets a position rounded to about 1 km, and the rain radar one rounded to about 10 km. Buildings and terrain around you, only when you ask for them, get one rounded to about 100 m.
+Photos and the journal stay on the phone. There is no account, no tracking and no server of ours. The forecast gets a position rounded to about 1 km, and the rain radar one rounded to about 10 km. This happens while the app is closed only if you added a forecast widget or turned rain alerts on. Buildings and terrain around you, only when you ask for them, get one rounded to about 100 m.
 
 ## For developers
 JavaScript and WebGL 2 without interface libraries or a bundler, inside a small Java shell.

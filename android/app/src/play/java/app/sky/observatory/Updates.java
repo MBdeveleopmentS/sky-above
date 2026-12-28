@@ -7,6 +7,8 @@ final class Updates {
     void onStop() {}
     void check(boolean byUser) {}
     void install() {}
+    void download() {}
+    void later() {}
     void config(boolean auto, boolean wifi) {}
     void destroy() {}
     String state() { return Pure.json(Pure.map("on", false, "repo", Channel.REPO)); }

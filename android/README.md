@@ -33,10 +33,15 @@ Copy `observatory-release.apk` to the phone, open it, allow "install unknown app
 Each update needs a higher versionCode.
 
 ## Updates (direct edition)
-Code: `app/src/direct/java`. At every opening the app reads `update.json` from the `updates` branch and downloads a newer version at once. It checks the size, the SHA-256, the package name,
+Code: `app/src/direct/java`. At every opening the app reads `update.json` from the `updates` branch, and the page asks whether to download a newer version. After a yes, `UpdateService` downloads it as a foreground service, so leaving the app or battery saving does not stop it, and a lost connection is tried again for an hour. It checks the size, the SHA-256, the package name,
 the version and the signing certificate; Android checks the certificate again. An interrupted download goes on from where it stopped. Then Android's installation window opens.
 It waits while something is being written, photographed or measured, and someone who declines is not asked again about that version for a day. Publishing a version: `tools/release.sh`.
 If you fork the project, change `android/REPO` and sign with your own key.
+
+## Widgets and rain alerts
+The page works out two weeks ahead (`widgets.js`) and hands them to Android, which keeps them in a file. `Faces.java` draws all eight widgets through `Pen`, without Android classes, so `tools/build_widget_previews.sh` draws the same pictures
+on a computer: the previews in the phone's widget list, and every kind in 16 sizes at several hours. `Feeds.java` fetches the forecast and the radar while the app is closed, only for a widget that shows them or for the rain alert.
+`Nowcast.java` is `nowcast.js` in Java. `RainRule.java` decides when to look (every 10 to 60 minutes, by the distance of the nearest rain) and what deserves an alert; `RainWatch.java` does it with inexact alarms.
 
 ## Permissions
 Asked at the moment of use; the app works without any of them.
@@ -49,6 +54,7 @@ Asked at the moment of use; the app works without any of them.
 | WRITE_EXTERNAL_STORAGE (8 and 9 only) | saving to Pictures and Downloads |
 | INTERNET, ACCESS_NETWORK_STATE | weather, satellite orbits, solar activity, articles |
 | REQUEST_INSTALL_PACKAGES (direct edition only) | installing the app's own updates |
+| FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK (direct edition only) | downloading an update that the user approved |
 | RECEIVE_BOOT_COMPLETED, VIBRATE | alerts survive a restart; short vibration |
 
 No exact-alarm, microphone, background location or media-reading permission.

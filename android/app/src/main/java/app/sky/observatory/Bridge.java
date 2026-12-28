@@ -128,11 +128,94 @@ public final class Bridge {
         else answer.run();
     }
 
+    // ---- rain alerts while the app is closed ----
+
+    @JavascriptInterface public void rainWatch(String json) {
+        if (!trusted) return;
+        try {
+            RainWatch.config(a.getApplicationContext(), json);
+        } catch (RuntimeException e) {
+            Log.w("Sky", "rain", e);
+        }
+    }
+
+    @JavascriptInterface public String rainState() { return trusted ? Pure.json(RainWatch.state(a)) : "{}"; }
+
+    /** The phone's list of apps that battery saving holds back. */
+    @JavascriptInterface public void batterySettings() {
+        if (trusted) ui(new Runnable() {
+            @Override public void run() {
+                try {
+                    a.startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                } catch (ActivityNotFoundException e) {
+                    appSettings();
+                }
+            }
+        });
+    }
+
+    // ---- widgets ----
+
+    /** The coming two weeks as the page worked them out; the widgets draw from it while the app is closed. */
+    @JavascriptInterface public void widgetData(final String json) {
+        if (!trusted || json == null || json.length() > 3000000) return;
+        work("widgets", "", new Job() {
+            @Override public void run() {
+                Context c = a.getApplicationContext();
+                Map<String, Object> d = Json.map(Json.parse(json));
+                if (d.isEmpty()) return;
+                Feeds.setPlace(c, Json.num(d.get("lat"), 999), Json.num(d.get("lon"), 999));
+                Kept.write(c, Kept.DATA, json);
+                Widgets.redraw(c);
+                Refresh.soon(c);
+                out.emit("widgets", "ready", true);
+            }
+        });
+    }
+
+    /** Brings the forecast and the radar for the previews in the settings; then event "widgets". */
+    @JavascriptInterface public void widgetLoad() {
+        if (trusted) work("widgets", "", new Job() {
+            @Override public void run() {
+                Refresh.now(a.getApplicationContext());
+                Widgets.redraw(a.getApplicationContext(), "forecast", "rain");
+                out.emit("widgets", "ready", true);
+            }
+        });
+    }
+
+    /** A widget as it really looks, PNG in base64; empty when it cannot be drawn. */
+    @JavascriptInterface public String widgetPreview(String kind, double w, double h) {
+        if (!trusted || !java.util.Arrays.asList(Faces.KINDS).contains(kind) || !(w >= 50 && w <= 500 && h >= 40 && h <= 500)) return "";
+        try {
+            Widgets.Drawn b = Widgets.draw(a, kind, (int) w, (int) h, Math.min(2.5f, a.getResources().getDisplayMetrics().density), Kept.read(a, Kept.DATA), Kept.read(a, Kept.WEATHER), Kept.read(a, Kept.RAIN), 0);
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            b.picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
+            b.picture.recycle();
+            return android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP);
+        } catch (RuntimeException | OutOfMemoryError e) {
+            Log.w("Sky", "preview " + kind, e);
+            return "";
+        }
+    }
+
+    @JavascriptInterface public boolean canPin() {
+        android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(a);
+        return trusted && m != null && m.isRequestPinAppWidgetSupported();
+    }
+
+    @JavascriptInterface public boolean pinWidget(String kind) { return trusted && Widgets.pin(a, kind); }
+
     // ---- new versions; the Google Play version answers {"on":false} ----
 
     @JavascriptInterface public String updateState() { return trusted ? a.updates.state() : "{}"; }
 
     @JavascriptInterface public void updateCheck() { if (trusted) a.updates.check(true); }
+
+    /** The user said yes, or not now, to a new version. */
+    @JavascriptInterface public void updateDownload() { if (trusted) a.updates.download(); }
+
+    @JavascriptInterface public void updateLater() { if (trusted) a.updates.later(); }
 
     @JavascriptInterface public void updateInstall() { if (trusted) a.updates.install(); }
 

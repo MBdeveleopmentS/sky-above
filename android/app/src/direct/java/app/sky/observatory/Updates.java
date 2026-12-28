@@ -25,13 +25,17 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * Keeps the GitHub version up to date. Every opening looks for a new version and downloads it at once, and then Android's own
- * installation window opens. Someone who says no is asked again a day later. Android itself refuses a package that is not signed
- * with this app's key.
+ * Keeps the GitHub version up to date. Every opening looks for a new version and the page asks whether to download it. After a yes,
+ * UpdateService downloads it, also when the app is left; then Android's own installation window opens. Someone who says no is asked
+ * again a day later. Android itself refuses a package that is not signed with this app's key.
  */
 final class Updates {
-    private static final long AGAIN_MS = 30 * 60000L, NO_MS = 24 * 3600000L;
+    private static final long AGAIN_MS = 30 * 60000L, NO_MS = 24 * 3600000L, GIVE_UP_MS = 60 * 60000L;
     private static volatile Updates live;
+    // what is known of the new version; outlives the activity, since the download does
+    private static volatile String state = "idle", version = "", notes = "{}", url = "", sha = "";
+    private static volatile long size;
+    private static volatile int code, percent;
 
     private final MainActivity a;
     private final Emitter out;
@@ -39,8 +43,6 @@ final class Updates {
     private final SharedPreferences prefs;
     private final File dir;
     private final ExecutorService work = Executors.newSingleThreadExecutor();
-    private volatile String state = "idle", version = "", notes = "{}";
-    private volatile int code, percent;
     private volatile boolean closed, visible, byHand, again;
     private long checkedAt = -AGAIN_MS;
 
@@ -48,17 +50,23 @@ final class Updates {
         this.a = a;
         this.out = out;
         ctx = a.getApplicationContext();
-        prefs = ctx.getSharedPreferences("update", Context.MODE_PRIVATE);
-        dir = new File(ctx.getCacheDir(), "update");
+        prefs = prefs(ctx);
+        dir = dir(ctx);
         live = this;
     }
+
+    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("update", Context.MODE_PRIVATE); }
+
+    private static File dir(Context c) { return new File(c.getCacheDir(), "update"); }
 
     // ---- called by the app ----
 
     void onStart() {
         visible = true;
+        UpdateService.clearDone(ctx);
         if (again) { again = false; install(); }
-        if (prefs.getBoolean("auto", true) && android.os.SystemClock.elapsedRealtime() - checkedAt >= AGAIN_MS) check(false);
+        if (UpdateService.running() || "ready".equals(state)) set(state); // it went on while the app was away
+        else if (prefs.getBoolean("auto", true) && android.os.SystemClock.elapsedRealtime() - checkedAt >= AGAIN_MS) check(false);
     }
 
     void onStop() { visible = false; }
@@ -71,27 +79,45 @@ final class Updates {
 
     void config(boolean auto, boolean wifi) {
         prefs.edit().putBoolean("auto", auto).putBoolean("wifi", wifi).apply();
-        if (auto && !"ready".equals(state)) check(false);
+        if (auto && !"ready".equals(state) && !"available".equals(state)) check(false);
     }
 
     String state() {
         return Pure.json(Pure.map("on", true, "repo", Channel.REPO, "auto", prefs.getBoolean("auto", true), "wifi", prefs.getBoolean("wifi", false), "state", state, "version", version,
-            "code", code, "percent", percent, "notes", notes, "ask", ask()));
+            "code", code, "percent", percent, "size", size, "metered", metered(ctx), "notes", notes, "ask", ask()));
     }
 
-    /** Whether the installation window may open by itself: not within a day of a "no" to the same version. */
+    static int percent() { return percent; }
+
+    static String version() { return version; }
+
+    /** Whether the app is on the screen. */
+    static boolean seen() { Updates u = live; return u != null && u.visible; }
+
+    /** Whether the page may ask by itself: not within a day of a "no" to the same version, and on mobile data not when the user prefers Wi-Fi. */
     private boolean ask() {
         long since = System.currentTimeMillis() - prefs.getLong("noAt", 0);
-        return "ready".equals(state) && !(prefs.getInt("no", 0) == code && since >= 0 && since < NO_MS);
+        if (prefs.getInt("no", 0) == code && since >= 0 && since < NO_MS) return false;
+        return "ready".equals(state) || "available".equals(state) && !(prefs.getBoolean("wifi", false) && metered(ctx));
     }
 
     void check(final boolean byUser) {
-        if ("downloading".equals(state) || "checking".equals(state)) return;
+        if (UpdateService.running() || "checking".equals(state)) return;
         checkedAt = android.os.SystemClock.elapsedRealtime();
         run(new Runnable() { @Override public void run() { look(byUser); } });
     }
 
     void install() { run(new Runnable() { @Override public void run() { commit(); } }); }
+
+    /** The user said yes. On mobile data that is a yes to mobile data too. */
+    void download() {
+        if (code == 0 || url.isEmpty()) { check(true); return; }
+        prefs.edit().putInt("yes", code).putBoolean("anyNet", metered(ctx)).remove("no").remove("noAt").commit();
+        begin();
+    }
+
+    /** The user said: not now. */
+    void later() { prefs.edit().putInt("no", code).putLong("noAt", System.currentTimeMillis()).remove("yes").commit(); }
 
     private void run(Runnable r) {
         try { work.execute(r); } catch (RejectedExecutionException ignored) { /* closing */ }
@@ -99,60 +125,130 @@ final class Updates {
 
     private void set(String s) {
         state = s;
-        if (!closed) out.emit("update", "state", s, "version", version, "percent", percent, "notes", notes, "ask", ask(), "byHand", byHand);
+        tell(byHand);
     }
 
-    // ---- look and download ----
+    private void tell(boolean hand) {
+        if (!closed) out.emit("update", "state", state, "version", version, "percent", percent, "size", size, "metered", metered(ctx), "notes", notes, "ask", ask(), "byHand", hand);
+    }
+
+    private static void say(String s) {
+        state = s;
+        Updates u = live;
+        if (u != null) u.tell(false);
+    }
+
+    // ---- look ----
 
     private void look(boolean byUser) {
         byHand = byUser;
+        if (UpdateService.running()) return;
         set("checking");
         try {
-            int mine = own().versionCode;
+            int mine = own(ctx).versionCode;
             JSONObject j = new JSONObject(Fetch.text(Channel.LIST));
             int c = j.getInt("versionCode");
-            String url = j.getString("apk"), sha = j.getString("sha256");
-            long size = j.getLong("size");
+            String from = j.getString("apk"), sum = j.getString("sha256");
+            long all = j.getLong("size");
             if (c <= mine || j.optInt("minSdk", 1) > Build.VERSION.SDK_INT) { clear(null); set("current"); return; }
-            if (!Fetch.fromProject(url, Channel.REPO) || !sha.matches("[0-9a-fA-F]{64}") || size < 100000 || size > 300000000L) throw new IOException("bad list");
+            if (!Fetch.fromProject(from, Channel.REPO) || !sum.matches("[0-9a-fA-F]{64}") || all < 100000 || all > 300000000L) throw new IOException("bad list");
             code = c;
+            url = from;
+            sha = sum;
+            size = all;
             version = j.getString("versionName");
             JSONObject n = j.optJSONObject("notes");
             notes = n == null ? "{}" : n.toString();
-            File done = new File(dir, c + ".apk"), part = new File(dir, c + ".part");
             clear(String.valueOf(c));
-            if (!done.isFile()) {
-                if (!byUser && prefs.getBoolean("wifi", false) && metered()) { set("waiting"); return; }
-                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no folder");
-                if (dir.getUsableSpace() < size * 3) throw new IOException("no space");
-                percent = 0;
-                set("downloading");
-                Fetch.file(url, part, size, sha, new Fetch.Progress() {
-                    @Override public void at(long d, long all) throws IOException {
-                        if (closed) throw new IOException("closing"); // the part stays, and the next opening goes on from it
-                        int p = (int) (100 * d / all);
-                        if (p >= percent + 5) { percent = p; set("downloading"); }
-                    }
-                });
-                if (!genuine(part, c)) { part.delete(); throw new IOException("not our package"); }
-                if (!part.renameTo(done)) throw new IOException("rename");
-            }
-            set("ready");
+            if (new File(dir, c + ".apk").isFile()) { set("ready"); return; }
+            percent = (int) (100 * new File(dir, c + ".part").length() / all);
+            if (prefs.getInt("yes", 0) == c && visible) { begin(); return; } // approved before, and cut short
+            set("available");
         } catch (IOException | JSONException | RuntimeException e) {
             Log.w("Sky", "update: " + e.getMessage());
             set("failed");
         }
     }
 
+    private void begin() {
+        if (UpdateService.running()) return;
+        set("downloading");
+        if (!UpdateService.start(ctx)) set("available");
+    }
+
+    // ---- download, in UpdateService ----
+
+    /** The user pressed "stop" in the notification. */
+    static void stopped(Context c) { prefs(c).edit().putInt("no", code).putLong("noAt", System.currentTimeMillis()).remove("yes").commit(); }
+
+    /** True when the file is ready to install. A lost connection is tried again for an hour, each time from where it stopped. */
+    static boolean fetch(final UpdateService s) {
+        final Context c = s.getApplicationContext();
+        final int want = code;
+        final File done = new File(dir(c), want + ".apk"), part = new File(dir(c), want + ".part");
+        long lost = 0;
+        int bad = 0, wait = 3;
+        try {
+            if (want == 0) return false;
+            if (!dir(c).isDirectory() && !dir(c).mkdirs()) throw new IOException("no folder");
+            if (dir(c).getUsableSpace() < size * 3) throw new IOException("no space");
+            say("downloading");
+            while (!s.stopped()) {
+                long had = part.length();
+                try {
+                    if (!allowed(c)) throw new IOException("waiting for a network");
+                    Fetch.file(url, part, size, sha, new Fetch.Progress() {
+                        private long at;
+                        @Override public void at(long d, long all) throws IOException {
+                            if (s.stopped()) throw new IOException("stopped");
+                            int p = (int) (100 * d / all);
+                            long now = android.os.SystemClock.elapsedRealtime();
+                            if (p == percent || now - at < 700 && p < 100) return;
+                            if (now - at > 5000 && !allowed(c)) throw new IOException("waiting for a network");
+                            at = now;
+                            percent = p;
+                            s.show(p, false);
+                            say("downloading");
+                        }
+                    });
+                    if (!genuine(c, part, want)) { part.delete(); throw new IOException("not our package"); }
+                    if (!part.renameTo(done)) throw new IOException("rename");
+                    say("ready");
+                    return true;
+                } catch (IOException e) {
+                    Log.w("Sky", "update: " + e.getMessage());
+                    if (s.stopped()) break;
+                    if (("checksum".equals(e.getMessage()) || "not our package".equals(e.getMessage())) && ++bad > 1) break; // came whole, twice, and was wrong
+                    long now = android.os.SystemClock.elapsedRealtime();
+                    if (part.length() > had) { lost = 0; wait = 3; }
+                    if (lost == 0) lost = now;
+                    if (now - lost > GIVE_UP_MS) break;
+                    s.show(percent, true);
+                    for (int i = 0; i < wait && !s.stopped(); i++) Thread.sleep(1000);
+                    wait = Math.min(60, wait * 2);
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            Log.w("Sky", "update: " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        say(prefs(c).getInt("yes", 0) == want ? "failed" : "available");
+        return false;
+    }
+
+    /** With "only on Wi-Fi", a download that began there waits for it; one approved on mobile data does not. */
+    private static boolean allowed(Context c) { return !(prefs(c).getBoolean("wifi", false) && !prefs(c).getBoolean("anyNet", false) && metered(c)); }
+
     @SuppressWarnings("deprecation")
-    private boolean metered() {
-        ConnectivityManager m = (ConnectivityManager) ctx.getSystemService(Context.CONNECTIVITY_SERVICE);
+    private static boolean metered(Context c) {
+        ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
         return m == null || m.isActiveNetworkMetered();
     }
 
-    private PackageInfo own() {
+    private static PackageInfo own(Context c) {
         try {
-            return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), signatures());
+            return c.getPackageManager().getPackageInfo(c.getPackageName(), signatures());
         } catch (PackageManager.NameNotFoundException e) {
             throw new IllegalStateException(e);
         }
@@ -168,10 +264,10 @@ final class Updates {
     }
 
     /** Same app, the announced version, the same key. Android checks the key again when it installs. */
-    private boolean genuine(File f, int c) {
-        PackageInfo p = ctx.getPackageManager().getPackageArchiveInfo(f.getPath(), signatures());
-        if (p == null || !ctx.getPackageName().equals(p.packageName) || p.versionCode != c) return false;
-        Signature[] x = signers(p), y = signers(own());
+    private static boolean genuine(Context c, File f, int want) {
+        PackageInfo p = c.getPackageManager().getPackageArchiveInfo(f.getPath(), signatures());
+        if (p == null || !c.getPackageName().equals(p.packageName) || p.versionCode != want) return false;
+        Signature[] x = signers(p), y = signers(own(c));
         return x != null && y != null && x.length > 0 && new HashSet<Signature>(Arrays.asList(x)).equals(new HashSet<Signature>(Arrays.asList(y)));
     }
 
@@ -238,6 +334,6 @@ final class Updates {
     private static void failed(Context c, int code) {
         c.getSharedPreferences("update", Context.MODE_PRIVATE).edit().putInt("no", code).putLong("noAt", System.currentTimeMillis()).apply();
         Updates u = live;
-        if (u != null && !u.closed) u.out.emit("update", "state", "notInstalled", "version", u.version, "percent", 100, "notes", "{}", "ask", false, "byHand", true);
+        if (u != null && !u.closed) u.out.emit("update", "state", "notInstalled", "version", version, "percent", 100, "notes", "{}", "ask", false, "byHand", true);
     }
 }
