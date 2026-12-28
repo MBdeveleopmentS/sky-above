@@ -49,7 +49,9 @@
 
 ## <div dir="rtl">הסרט, 36 שניות</div>
 
-<a href="docs/media/film.mp4"><img src="docs/media/film.webp" width="100%" alt="לצפייה בסרט"></a>
+<a href="docs/media/film.mp4"><img src="docs/media/film.webp" width="100%" alt="הסרט, רץ בלי קול"></a>
+
+<p align="center" dir="rtl"><a href="docs/media/film.mp4">לצפייה עם מוזיקה</a></p>
 
 <div dir="rtl">
 
