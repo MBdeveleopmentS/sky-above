@@ -49,9 +49,9 @@
 
 ## <div dir="rtl">הסרט, 36 שניות</div>
 
-<a href="docs/media/film.mp4"><img src="docs/media/film.webp" width="100%" alt="הסרט, רץ בלי קול"></a>
+<a href="https://github.com/MBdeveleopmentS/sky-above/raw/main/docs/media/film.mp4"><img src="docs/media/film.webp" width="100%" alt="הסרט, רץ בלי קול"></a>
 
-<p align="center" dir="rtl"><a href="docs/media/film.mp4">לצפייה עם מוזיקה</a></p>
+<p align="center" dir="rtl"><a href="https://github.com/MBdeveleopmentS/sky-above/raw/main/docs/media/film.mp4">הורדת הסרט עם המוזיקה</a></p>
 
 <div dir="rtl">
 

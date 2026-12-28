@@ -32,9 +32,9 @@ Nine widgets, at any size you like, on a dark, white or transparent background. 
 Every star, nebula and planet has its own page, with an explanation, a picture and the best time to see it. There is also a Moon atlas, an encyclopedia, an orbit laboratory, an observing journal and sky photography.
 
 ## The film, 36 seconds, in Hebrew
-<a href="docs/media/film.mp4"><img src="docs/media/film.webp" width="100%" alt="The film, playing without sound"></a>
+<a href="https://github.com/MBdeveleopmentS/sky-above/raw/main/docs/media/film.mp4"><img src="docs/media/film.webp" width="100%" alt="The film, playing without sound"></a>
 
-<p align="center"><a href="docs/media/film.mp4">Watch with music</a></p>
+<p align="center"><a href="https://github.com/MBdeveleopmentS/sky-above/raw/main/docs/media/film.mp4">Download it with the music</a></p>
 
 ## How accurate is it?
 Automatic tests compare the calculations with reference sources, among them the JPL DE421 ephemeris. These are the largest differences found:
