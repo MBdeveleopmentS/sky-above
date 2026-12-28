@@ -75,7 +75,7 @@ android/build.sh 13 4.2.1       # the APK; android/README.md lists what it needs
 
 <div dir="rtl">
 
-[ארכיטקטורה](ARCHITECTURE.md) · [אנדרואיד](android/README.md) · [מקורות הנתונים](docs/DATA_SOURCES.md)
+[יומן שינויים](CHANGELOG.md) · [ארכיטקטורה](ARCHITECTURE.md) · [אנדרואיד](android/README.md) · [מקורות הנתונים](docs/DATA_SOURCES.md)
 
 ## רישיון
 הקוד תחת [GPL-3.0](LICENSE). לנתונים, לתצלומים, לספריות ולגופן יש רישיונות משלהם, ולחלק מהתצלומים לא נמצא רישיון כתוב: [הפירוט המלא](NOTICE.md). תצלום אנדרומדה בעמוד הזה: LEE ang ו-HG731GZ, ברישיון CC BY 3.0. נתוני מזג האוויר במסכים הם לדוגמה.

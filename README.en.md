@@ -56,7 +56,7 @@ android/test/run.sh             # Java that needs no Android
 android/build.sh 13 4.2.1       # the APK; android/README.md lists what it needs
 ```
 
-[Architecture](ARCHITECTURE.md) · [Android](android/README.md) · [Data sources](docs/DATA_SOURCES.md)
+[Changelog](CHANGELOG.md) · [Architecture](ARCHITECTURE.md) · [Android](android/README.md) · [Data sources](docs/DATA_SOURCES.md)
 
 ## Licence
 The code is under [GPL-3.0](LICENSE). Data, photographs, libraries and the fonts keep their own licences, and some photographs have none recorded: [full list](NOTICE.md). Andromeda photograph on this page: LEE ang and HG731GZ, CC BY 3.0. The weather in the screens is sample data.
