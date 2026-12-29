@@ -4,8 +4,8 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));S=sys.argv[1]
 T=json.load(open(R+'/data/dso.json'))['t'];md=open(S+'/CREDITS.md').read();md=md[md.index('4. Graphics'):]
 E=[re.sub(r'\s+',' ',x) for x in re.split(r'\n\s*4\.\d+[a-z]?\s',md)[1:]]
 def lic(t):
-    m=re.search(r'License: (.*)',t);t=m[1] if m else ''
-    for a,b in(('CC0','CC0'),('ublic domain','Public domain'),('ShareAlike 4','CC BY-SA 4.0'),('Share Alike 4','CC BY-SA 4.0'),('Share Alike 3','CC BY-SA 3.0'),('ShareAlike 3','CC BY-SA 3.0'),('Share Alike 2.5','CC BY-SA 2.5'),('Attribution 4','CC BY 4.0'),('Attribution 3','CC BY 3.0'),('Attribution 2.0','CC BY 2.0'),('use the image freely','')):
+    m=re.search(r'License: (.*)',t)  # NGC 2237 is Stellarium's NGC2244, under 4.58;t=m[1] if m else ''
+    for a,b in(('CC0','CC0'),('ublic domain','Public domain'),('ShareAlike 4','CC BY-SA 4.0'),('Share Alike 4','CC BY-SA 4.0'),('Share Alike 3','CC BY-SA 3.0'),('ShareAlike 3','CC BY-SA 3.0'),('Share Alike 2.5','CC BY-SA 2.5'),('Attribution 4','CC BY 4.0'),('Attribution 3','CC BY 3.0'),('Attribution 2.0','CC BY 2.0'),('use the image freely','free to use and change with credit')):
         if a in t: return b
     return None
 out={};miss=[]

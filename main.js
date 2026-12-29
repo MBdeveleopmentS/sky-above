@@ -1,5 +1,5 @@
 // Start-up, navigation, Android events, deep links, state across restarts.
-window.APP_VERSION = '4.6.0';
+window.APP_VERSION = '4.6.1';
 if (typeof FACTS !== 'undefined') window.FACTS = FACTS; if (typeof SOURCES !== 'undefined') window.SOURCES = SOURCES; if (typeof EN !== 'undefined') window.EN = EN; if (typeof Explore3D !== 'undefined') window.Explore3D = Explore3D; if (typeof Earth3D !== 'undefined') window.Earth3D = Earth3D;
 document.title = T('השמיים מעליך', 'Sky Above'); $('ov').setAttribute('aria-label', T('מפת השמיים. גוררים כדי להסתובב, צובטים או גוללים כדי להתקרב.', 'Sky map. Drag to look around, pinch or scroll to zoom.')); $('close').innerHTML = ICON.x; $('back').innerHTML = ICON.back; $('close').setAttribute('aria-label', T('סגור', 'Close')); $('back').setAttribute('aria-label', T('חזרה', 'Back')); $('aimDir').textContent = T('טוען את השמיים', 'Loading the sky'); $('aimAlt').textContent = T('קטלוג הכוכבים בדרך', 'Reading the star catalogue');
 const TABS = { home: [T('בית', 'Home'), () => UI.go(home, [], true)], sky: [T('שמיים', 'Sky'), () => UI.close()], camera: [T('מצלמה', 'Camera'), () => Cam.open()], weather: [T('תחזית', 'Forecast'), () => UI.go(weatherPage, [], true)], events: [T('אירועים', 'Events'), () => UI.go(eventsPage, [], true)], profile: [T('פרופיל', 'Profile'), () => UI.go(profilePage, [], true)] };

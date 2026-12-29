@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.6.1 · 2026-12-29
+- The Google Play edition: shares a Google Play link, and leaves out 19 photographs that have no written licence. Those objects are shown at their place among the stars.
+- The Milky Way, 22 star cluster photographs and the Rosette Nebula turned out to have a clear permission; it is now written in the credits, and they can be used in shared pictures.
+- The privacy policy has a way to contact us, and a public page: PRIVACY.md.
+
 ## 4.6.0 · 2026-12-29
 - Sharing makes a picture. Five designs to swipe between: full picture, cover, magazine, minimal, and one of your own observation. What you see is the very picture that is sent, in four sizes, in Hebrew or English.
 - Every picture carries a true fact you can change, worked out in the app: how long the light travelled, how many Earths would fit, when the event happens.

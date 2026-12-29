@@ -26,6 +26,7 @@ fi
 
 # 2. Web app
 "$HERE/copy_www.sh" "$B/assets/www"
+mkdir -p "$B/assets-play"; cp -r "$B/assets/www" "$B/assets-play/www"; python3 -I "$HERE/play_www.py" "$B/assets-play/www"
 
 # 3. Resources, then R.java, then code
 aapt2 compile --dir "$SRC/main/res" -o "$B/res/main.zip"

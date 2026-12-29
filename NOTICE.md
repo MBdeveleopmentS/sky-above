@@ -26,7 +26,7 @@ Every file in `data/k/` names its source and licence in its own `source` and `li
 ## Pictures and font
 | Part | Source | Licence |
 |---|---|---|
-| Milky Way | Axel Mellinger, through Stellarium | credited; no separate licence recorded |
+| Milky Way | Axel Mellinger, through Stellarium | may be modified and redistributed with credit to the original (Stellarium, CREDITS 4.4) |
 | Moon and Sun | LROC, SDO HMI, Ruslan Kabatsayev | CC BY-SA 4.0 |
 | Jupiter (`img/h/`) | Askaniy Anpilogov, from pictures of NASA, JPL-Caltech, SSI, SwRI, MSSS, ASI, INAF, JIRAM and Björn Jónsson, through CelestiaContent; colours adjusted | CC BY 3.0 |
 | Saturn (`img/h/`) | Askaniy Anpilogov, from pictures of NASA, JPL-Caltech and Björn Jónsson, through CelestiaContent; colours adjusted | CC BY 3.0 |
@@ -40,7 +40,7 @@ Every file in `data/k/` names its source and licence in its own `source` and `li
 | Nebulae, clusters, galaxies | the photographers in `data/credits.json`, through Stellarium | per picture, in the same file |
 | `fonts/` | Assistant | SIL Open Font License 1.1, `fonts/OFL-assistant.txt` |
 
-**Pictures without a recorded licence.** For a few photographers `data/credits.json` has a credit and an empty licence: Grasslands Observatory, Plover Hill Observatory, Stephane Dumont, Trevor Gerdes,
-Maxime Spano, Kees Scherer (NGC 2237) and the Digitized Sky Survey (M39). They came with Stellarium. The GPL of this project does not cover them, and nothing here gives you rights in them.
-The share pictures the app makes never contain them; such an object is shown as its place among the stars.
+**Pictures without a recorded licence.** For a few photographers `data/credits.json` has a credit and an empty licence: Plover Hill Observatory, Stephane Dumont, Trevor Gerdes,
+Maxime Spano and the Digitized Sky Survey (M39), 19 pictures in all. They came with Stellarium. The GPL of this project does not cover them, and nothing here gives you rights in them.
+The Google Play edition is built without them (`android/play_www.py`), and the share pictures the app makes never contain them; such an object is shown as its place among the stars.
 If you hold the rights to a picture and want it removed, open an issue.

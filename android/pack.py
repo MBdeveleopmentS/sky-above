@@ -12,8 +12,8 @@ def put(z, name, data):
     i.external_attr = 0o644 << 16
     z.writestr(i, data)
 
-def assets():
-    base = os.path.join(B, "assets")
+def assets(play=False):
+    base = os.path.join(B, "assets-play" if play else "assets")
     for d, dirs, files in os.walk(base):
         dirs.sort()
         for f in sorted(files):
@@ -26,7 +26,7 @@ for v in ("release", "debug", "play"):
         for n in src.namelist():
             put(z, n, src.read(n))
         put(z, "classes.dex", dex["play" if v == "play" else "direct"])
-        for n, data in assets():
+        for n, data in assets(v == "play"):
             put(z, n, data)
 
 def field(no, data):  # protobuf length-delimited field; every payload here is under 128 bytes
@@ -42,5 +42,5 @@ with zipfile.ZipFile(f"{B}/proto.zip") as src, zipfile.ZipFile(f"{B}/play.aab", 
         to = "base/manifest/" + n if n == "AndroidManifest.xml" else "base/" + n
         put(z, to, src.read(n))
     put(z, "base/dex/classes.dex", dex["play"])
-    for n, data in assets():
+    for n, data in assets(True):
         put(z, "base/" + n, data)

@@ -11,5 +11,5 @@ final class Updates {
     void later() {}
     void config(boolean auto, boolean wifi) {}
     void destroy() {}
-    String state() { return Pure.json(Pure.map("on", false, "repo", Channel.REPO)); }
+    String state() { return Pure.json(Pure.map("on", false, "repo", Channel.REPO, "play", true)); }
 }
