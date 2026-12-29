@@ -171,9 +171,9 @@ final class Feeds {
                 byte[] last = z[z.length - 1];
                 double[][] s = Nowcast.series(last, Nowcast.motion(z, t), x, y, km, Math.max(0, age));
                 if (s.length < 20) return say(c, p, "none");
-                Nowcast.Read r = Nowcast.read(s);
-                return say(c, p, "ok", "at", now, "kind", r.kind, "start", now + r.start * 60000L, "stop", r.stop < 0 ? 0L : now + r.stop * 60000L, "p", Nowcast.chance(r.chance), "mm", r.mm,
-                    "bars", Nowcast.bars(s), "near", Nowcast.near(last, x, y, km));
+                Nowcast.Read r = Nowcast.read(s, Math.max(0, age));
+                return say(c, p, "ok", "at", now, "kind", r.kind, "start", now + r.start * 60000L, "stop", r.stop < 0 ? 0L : now + r.stop * 60000L, "p", r.p, "mm", r.mm,
+                    "bars", Nowcast.bars(s, Math.max(0, age)), "near", Nowcast.near(last, x, y, km));
             } catch (IOException | RuntimeException | ExecutionException | TimeoutException e) {
                 Log.w("Sky", "radar: " + e.getMessage());
                 return same(old, p) && "ok".equals(old.get("state")) ? java.util.Collections.<String, Object>singletonMap("state", "fail") : say(c, p, "fail"); // widgets go on with the last picture while it is fresh

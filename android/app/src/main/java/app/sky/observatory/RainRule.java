@@ -21,7 +21,7 @@ final class RainRule {
         if (!"ok".equals(r.get("state"))) return NOTHING;
         boolean watched = m.seen > 0 && now - m.seen < 100 * MIN && now >= m.seen;
         m.seen = now;
-        boolean raining = "raining".equals(r.get("kind")), soon = "coming".equals(r.get("kind")) && Json.num(r.get("p"), 0) >= .5 && Json.num(r.get("start"), 0) - now <= 60 * MIN;
+        boolean raining = "raining".equals(r.get("kind")), soon = "coming".equals(r.get("kind")) && Json.num(r.get("p"), 0) >= .4 && Json.num(r.get("start"), 0) - now <= 60 * MIN;
         if (!raining && !soon) {
             if (m.told && m.dryAt == 0) m.dryAt = now;
             if (m.told && now - m.dryAt >= FORGET) { m.told = false; m.dryAt = 0; }

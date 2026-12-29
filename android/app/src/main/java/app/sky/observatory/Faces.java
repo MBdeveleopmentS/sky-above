@@ -231,23 +231,25 @@ final class Faces {
         if (rainOk()) {
             String k = Json.str(rain.get("kind"));
             double a = Json.num(rain.get("start"), 0), b = Json.num(rain.get("stop"), 0);
-            if (k.equals("raining") && (b == 0 || b > now)) { wet[0] = true; return b == 0 ? t("יורד גשם, ויימשך", "Raining, and going on") : t("יורד גשם, עד ", "Raining until ") + hm(b); }
+            if (k.equals("raining") && (b == 0 || b > now)) { wet[0] = true; return b == 0 || b - now > 30 * 60000L ? t("יורד גשם", "Raining") : t("יורד גשם, עד ", "Raining until ") + hm(b); }
             if (k.equals("coming") && (b == 0 || b > now)) {
                 wet[0] = true;
                 if (a <= now) return t("גשם עכשיו", "Rain about now") + (b == 0 ? "" : t(", עד ", ", until ") + hm(b));
-                return (Json.num(rain.get("p"), 0) >= .6 ? t("גשם ב-", "Rain at ") : t("אולי גשם ב-", "Maybe rain at ")) + hm(a) + (b == 0 ? "" : t(", עד ", ", until ") + hm(b));
+                return (Json.num(rain.get("p"), 0) >= .6 ? t("גשם ב-", "Rain at ") : t("אולי גשם ב-", "Maybe rain at ")) + hm(a) + (b == 0 || b - now > 45 * 60000L ? "" : t(", עד ", ", until ") + hm(b));
             }
         }
         Map<String, Object> H = Json.map(wx.get("hourly"));
         for (int i = 0; i < 48 && forecastOk(); i++) {
             double at = Json.at(H.get("time"), i) * 1000;
             if (Double.isNaN(at)) break;
-            double pr = Json.at(H.get("precipitation_probability"), i + 1), nm = Json.at(H.get("nm"), i + 1), mm = Json.at(H.get("precipitation"), i + 1);
-            boolean agreed = nm > 0 && Json.at(H.get("wet"), i + 1) >= Math.max(2, nm / 2); // the same rule as Wx.nextRain in the page
-            if (at + HOUR < now || at <= now && rainOk() || !agreed && !(pr >= 45 && !(mm <= 0))) continue;
-            String share = Double.isNaN(pr) ? "" : ", " + Math.round(pr) + "%";
+            double pr = Json.at(H.get("precipitation_probability"), i + 1), top = pr; // the same rule as Wx.nextRain in the page
+            if (at + HOUR < now || at <= now && rainOk() || !(pr >= 35)) continue;
+            int e = i;
+            for (int j = i + 1; j < 48 && j - e <= 3; j++) if (Json.at(H.get("precipitation_probability"), j + 1) >= 30) { e = j; top = Math.max(top, Json.at(H.get("precipitation_probability"), j + 1)); }
+            String share = ", " + Math.round(pr) + "%";
             if (at < now + 90 * 60000L) { // sooner than the radar's reach: said as in the page, and never beside "no rain"
                 soon = true;
+                if (e - i >= 2) return t("ממטרים אפשריים, עד ", "Showers possible, up to ") + Math.round(top) + "%";
                 return at <= now ? t("אולי גשם בשעה הקרובה", "Maybe rain within the hour") + share : t("אולי גשם סביב ", "Maybe rain around ") + hm(at) + share;
             }
             return t("הגשם הבא: ", "Next rain: ") + (days(at) == 0 ? "" : day(at) + " ") + hm(at) + share;
@@ -268,6 +270,7 @@ final class Faces {
         boolean fresh = now / 1000.0 - Json.num(C.get("time"), 0) < 5400;
         double T = fresh ? Json.num(C.get("temperature_2m"), Double.NaN) : Json.at(H.get("temperature_2m"), i);
         int code = (int) (fresh ? Json.num(C.get("weather_code"), 0) : Json.at(H.get("weather_code"), i));
+        if (rainOk()) { boolean falls = "raining".equals(rain.get("kind")); if (!falls && code >= 51 && code <= 82) code = 3; else if (falls && code < 51) code = 61; } // what the radar sees now beats the models
         boolean[] wet = {false};
         String line = rainLine(wet), place = Json.str(d.get("place"));
         spoken = place + ". " + deg(T) + ", " + words(code) + ". " + line;
@@ -336,6 +339,7 @@ final class Faces {
         boolean fresh = now / 1000.0 - Json.num(C.get("time"), 0) < 5400;
         double T = fresh ? Json.num(C.get("temperature_2m"), Double.NaN) : Json.at(H.get("temperature_2m"), i);
         int code = (int) (fresh ? Json.num(C.get("weather_code"), 0) : Json.at(H.get("weather_code"), i));
+        if (rainOk()) { boolean falls = "raining".equals(rain.get("kind")); if (!falls && code >= 51 && code <= 82) code = 3; else if (falls && code < 51) code = 61; }
         boolean[] wet = {false};
         String line = rainLine(wet), range = t("היום ", "Today ") + deg(Json.at(D.get("temperature_2m_max"), first)) + " / " + deg(Json.at(D.get("temperature_2m_min"), first)), when = Json.str(d.get("place")) + ", " + hm(Json.num(wx.get("got"), now));
         StringBuilder say = new StringBuilder(when + ". " + deg(T) + ", " + words(code) + ". " + range + ". " + line + ". ");
@@ -406,7 +410,7 @@ final class Faces {
         boolean[] wet = {false};
         String s = rainLine(wet);
         if (s.isEmpty()) { empty(t("אין כרגע נתוני גשם", "No rain data right now")); return; }
-        if (!wet[0] && rainOk() && !soon) s = t("אין גשם בשעה וחצי הקרובה", "No rain for an hour and a half");
+        if (!wet[0] && rainOk() && !soon) s = t("אין גשם שמתקרב כרגע", "No rain on its way now");
         spoken = s;
         boolean low = h < 84;
         if (w < 150) {

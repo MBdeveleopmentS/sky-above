@@ -31,14 +31,17 @@ const Nowcast = (() => {
   /** Minute by minute from now: [minutes from now, chance 0..1, mm per hour]. x, y: the place in the picture; age: minutes since the last picture. */
   function series(last, m, x, y, km, age, step = 2) { const o = []; let px = x, py = y, t = 0; const back = to => { while (t < to) { const d = Math.min(2, to - t), v = m ? at(m, px, py) : [0, 0]; px -= v[0] * d / 10; py -= v[1] * d / 10; t += d; } };
     for (let q = 0; q <= HORIZON; q += step) { const T = q + age; back(T); const l = look(last, px, py, (1.1 + T * .055) / km); if (!l) break; o.push([q, l[0], l[1]]); } return o; }
+  // How often rain really was at the place when the picture carried forward said so, by share of rain (docs/SCIENTIFIC_ACCURACY.md); and how fast that is lost with the minutes since the picture.
+  const TRUE = [.03, .2, .26, .32, .37, .42, .48, .55, .62, .72, .85], chance = (s, lead = 0) => { const x = Math.max(0, Math.min(1, s)) * 10, i = Math.min(9, x | 0); return Math.max(.03, (TRUE[i] + (TRUE[i + 1] - TRUE[i]) * (x - i)) * Math.exp(-Math.max(0, lead - 5) / 40)); };
   /** In words that a person can use: raining now, when it starts, when it stops, how strong. */
-  function read(o) {
+  function read(o, age = 0) { const r = kinds(o); if (r.kind === 'unknown') return r; let p = 0; const a = r.kind === 'coming' || r.kind === 'raining' ? r.start : 0, b = r.stop ?? 1e9; for (const q of o) if (q[0] >= a && q[0] < b) p = Math.max(p, chance(q[1], q[0] + age)); r.p = p; if (r.kind === 'coming' && p < .3) { r.kind = 'maybe'; r.at = r.start; } if (r.kind === 'maybe' && p < .12) r.kind = 'dry'; return r; }
+  function kinds(o) {
     if (!o.length) return { kind: 'unknown' }; const ON = .5, OFF = .32; const now = o[0][1] >= .42; let s = now ? 0 : -1, e = -1, i;
     if (!now) for (i = 0; i < o.length; i++) if (o[i][1] >= ON && (o[i + 1] || o[i])[1] >= ON * .9) { s = i; while (s > 0 && o[s - 1][1] >= .42) s--; break; }
     const end = o[o.length - 1][0]; if (s < 0) { const mx = o.reduce((a, b) => b[1] > a[1] ? b : a); return { kind: mx[1] >= .25 ? 'maybe' : 'dry', at: mx[0], chance: mx[1], until: end }; }
     for (i = s + 1; i < o.length; i++) if (o[i][1] < OFF && (o[i + 1] || o[i])[1] < OFF) { e = i; break; }
     const seg = o.slice(s, e < 0 ? o.length : e), mm = seg.reduce((a, q) => a + q[2] * q[1], 0) / Math.max(1e-6, seg.reduce((a, q) => a + q[1], 0)); return { kind: now ? 'raining' : 'coming', start: o[s][0], stop: e < 0 ? null : o[e][0], mm, peak: Math.max(...seg.map(q => q[2])), chance: Math.max(...seg.map(q => q[1])), until: end };
   }
-  return { N, decode, motion, at, series, read, rate, kmPx, look, RAIN, HORIZON };
+  return { chance, N, decode, motion, at, series, read, rate, kmPx, look, RAIN, HORIZON };
 })();
 if (typeof module !== 'undefined') module.exports = Nowcast;

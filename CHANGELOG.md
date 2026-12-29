@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.6.2 · 2026-12-29
+- The chance of rain is now worked out from five models and matched to a winter and more of real reports from airports. The number shown before was far too high in showers: "80%" came true about 40% of the time at Ben Gurion.
+- The radar's chance falls with the time ahead. Beyond about half an hour the app says that rain is possible, not that it will come.
+- Days with showers are described as showers on and off, with hours and a chance, instead of one time at which rain will start.
+- What the radar sees now decides whether the page and the widgets say that it is raining now.
+
 ## 4.6.1 · 2026-12-29
 - The Google Play edition: shares a Google Play link, and leaves out 19 photographs that have no written licence. Those objects are shown at their place among the stars.
 - The Milky Way, 22 star cluster photographs and the Rosette Nebula turned out to have a clear permission; it is now written in the credits, and they can be used in shared pictures.

@@ -37,10 +37,10 @@ public final class RainTest {
         // bars: 18 of them, dry ones are exactly 0
         double[][] s = new double[46][];
         for (int i = 0; i < 46; i++) s[i] = new double[] {i * 2, i >= 10 && i < 20 ? .9 : 0, 3};
-        List<Object> b = Nowcast.bars(s);
+        List<Object> b = Nowcast.bars(s, 0);
         eq(18, b.size());
         eq(0.0, Json.at(b.get(0), 0));
-        eq(true, Json.at(b.get(5), 0) > .6 && Math.abs(Json.at(b.get(5), 1) - 3) < .02);
+        eq(true, Json.at(b.get(5), 0) > .4 && Json.at(b.get(5), 0) < .6 && Math.abs(Json.at(b.get(5), 1) - 3) < .02);
 
         // the nearest rain; a single pixel is noise
         byte[] f = new byte[512 * 512];
@@ -74,7 +74,7 @@ public final class RainTest {
         eq(0, RainRule.step(m, look("raining", t, 0, .8, 0), t));
         // unlikely, far ahead, or unknown: silence
         m = new RainRule.Memory();
-        eq(0, RainRule.step(m, look("coming", t + 20 * MIN, 0, .4, 20), t));
+        eq(0, RainRule.step(m, look("coming", t + 20 * MIN, 0, .35, 20), t));
         eq(0, RainRule.step(m, look("coming", t + 80 * MIN, 0, .7, 20), t));
         eq(0, RainRule.step(m, look("maybe", 0, 0, .4, 9), t));
         eq(0, RainRule.step(m, Collections.<String, Object>singletonMap("state", "fail"), t));

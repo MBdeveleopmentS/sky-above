@@ -13,10 +13,10 @@ final class Nowcast {
     private static final double[] TRUE = {.03, .2, .26, .32, .37, .42, .48, .55, .62, .72, .85};
 
     /** How often rain really came when the picture said so; see docs/SCIENTIFIC_ACCURACY.md. */
-    static double chance(double s) {
+    static double chance(double s, double lead) {
         double x = Math.max(0, Math.min(1, s)) * 10;
         int i = Math.min(9, (int) x);
-        return TRUE[i] + (TRUE[i + 1] - TRUE[i]) * (x - i);
+        return Math.max(.03, (TRUE[i] + (TRUE[i + 1] - TRUE[i]) * (x - i)) * Math.exp(-Math.max(0, lead - 5) / 40));
     }
 
     static final class Motion {
@@ -27,7 +27,7 @@ final class Nowcast {
     static final class Read {
         String kind = "unknown";
         int start, stop = -1, until, at; // stop -1: not within the horizon
-        double mm, chance;
+        double mm, chance, p;
     }
 
     private Nowcast() {}
@@ -183,12 +183,12 @@ final class Nowcast {
     }
 
     /** {chance, mm per hour} for every five minutes; the same as the bars in radar.js. */
-    static List<Object> bars(double[][] s) {
+    static List<Object> bars(double[][] s, double age) {
         List<Object> o = new ArrayList<Object>();
         for (int m = 0; m < HORIZON; m += 5) {
             double top = 0, a = 0, w = 0;
             for (double[] q : s) if (q[0] >= m && q[0] < m + 5) { top = Math.max(top, q[1]); a += q[2] * q[1]; w += q[1]; }
-            double p = chance(top);
+            double p = chance(top, m + age);
             o.add(Arrays.<Object>asList(p < .15 ? 0 : Math.round(p * 1000) / 1000.0, Math.round(a / Math.max(.001, w) * 100) / 100.0));
         }
         return o;
@@ -205,7 +205,17 @@ final class Nowcast {
         return Math.round(best * 10) / 10.0;
     }
 
-    static Read read(double[][] o) {
+    static Read read(double[][] o, double age) {
+        Read r = kinds(o);
+        if (r.kind.equals("unknown")) return r;
+        boolean span = r.kind.equals("coming") || r.kind.equals("raining");
+        for (double[] q : o) if (!span || q[0] >= r.start && (r.stop < 0 || q[0] < r.stop)) r.p = Math.max(r.p, chance(q[1], q[0] + age));
+        if (r.kind.equals("coming") && r.p < .3) { r.kind = "maybe"; r.at = r.start; }
+        if (r.kind.equals("maybe") && r.p < .12) r.kind = "dry";
+        return r;
+    }
+
+    private static Read kinds(double[][] o) {
         Read r = new Read();
         int n = o.length;
         if (n == 0) return r;
