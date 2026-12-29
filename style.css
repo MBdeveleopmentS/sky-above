@@ -271,3 +271,6 @@ body:has(#sheet.st) #stick::before{background:var(--bg);backdrop-filter:none;-we
 .hm .hd{padding-top:44px}.hm .hd h2{min-width:0}.hm .hd button{flex:none}.d .nw{grid-template-columns:62px 1fr auto;min-height:82px}.d .nw i{text-align:end}.d .nw i b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.d .nw i small{font-size:13.5px}
 .d.hm .wx{padding-top:4px}.w3{display:flex;align-items:center;gap:18px}.w3 .deg{font-size:58px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums;flex:none}.w3 span b{display:block;font-size:19px;font-weight:650;line-height:1.25}.w3 small{display:block;font-size:16px;line-height:1.4;color:#d6dae1;margin-top:3px}.wx .txb{display:flex;align-items:center;margin-top:8px}
 .d.hm .evt{margin-top:0}.d.hm .evt .go{margin-top:14px}.hm .evt .p1{background:#22262c;color:#fff}.hm .evt .p1[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1px var(--line2)}#dI:not(:empty){margin-top:22px}.hm .saw{margin-top:34px}
+
+/* Windows app: mouse, wide window, no phone sensors */
+.desk #tP{display:none}@media(min-width:820px){.desk.tall #close{display:none}.desk #sheet{scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}.desk .srl{max-width:1200px;margin-inline:auto;width:100%}.desk .shr footer,.desk .snm{max-width:560px;width:100%;margin-inline:auto;box-sizing:border-box}}

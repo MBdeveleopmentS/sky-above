@@ -69,6 +69,7 @@ JavaScript and WebGL 2 without interface libraries or a bundler, inside a small 
 node --test test/*.test.js      # calculations
 android/test/run.sh             # Java that needs no Android
 android/build.sh 15 4.3.0       # the APK; android/README.md lists what it needs
+windows/build.sh                # the Windows installer, built on Linux
 ```
 
 [Changelog](CHANGELOG.md) · [Architecture](ARCHITECTURE.md) · [Android](android/README.md) · [Data sources](docs/DATA_SOURCES.md)

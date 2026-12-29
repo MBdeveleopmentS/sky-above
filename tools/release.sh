@@ -25,6 +25,7 @@ b = open(apk, "rb").read()
 json.dump({"versionCode": int(code), "versionName": name, "minSdk": 26, "apk": url, "size": len(b), "sha256": hashlib.sha256(b).hexdigest(), "notes": n}, open(out + "/update.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 open(out + "/README.md", "w", encoding="utf-8").write("[%s](%s)\n\nWritten by `tools/release.sh`. The app reads `update.json` from here.\n" % (os.path.basename(apk), url))
 P
+[[ ! -f $W/old/windows.json ]] || cp "$W/old/windows.json" "$W/new/"   # the Windows app looks here
 cd "$W/new"; git init -q -b updates; git add .; git -c user.name="$WHO" -c user.email="$MAIL" commit -qm "Version $NAME"
 git push -q --force "$REMOTE" updates
 echo "Published $NAME ($CODE): $RAW/$A"

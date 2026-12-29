@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.7.0 · 2026-12-29 (Windows)
+- A Windows edition (`windows/`): the same app in a window, with the map beside the page. Mouse, wheel and keyboard, F11 for full screen.
+- Stars are identified from a picture file instead of a camera. A share picture is copied, ready to paste anywhere, or saved.
+- Reminders show while the app is open, or also from the background when that is chosen.
+
 ## 4.6.2 · 2026-12-29
 - The chance of rain is now worked out from five models and matched to a winter and more of real reports from airports. The number shown before was far too high in showers: "80%" came true about 40% of the time at Ben Gurion.
 - The radar's chance falls with the time ahead. Beyond about half an hour the app says that rain is possible, not that it will come.

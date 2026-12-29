@@ -1,5 +1,6 @@
 node_modules
 build
+windows/build
 release
 PLAY_STORE_RELEASE/*.a[ap][bk]
 __pycache__
