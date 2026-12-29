@@ -1,0 +1,20 @@
+{
+ "versionCode": 20,
+ "versionName": "4.6.2",
+ "minSdk": 26,
+ "apk": "https://raw.githubusercontent.com/MBdeveleopmentS/sky-above/updates/sky-above-4.6.2.apk",
+ "size": 34577981,
+ "sha256": "e8acf06eb83f47f107e262a7b86712a4cdd79db83554f2ecb940788e7f7d82b0",
+ "notes": {
+  "he": [
+   "תחזית הגשם תוקנה: הסיכויים היו גבוהים מדי, ועכשיו הם מכוילים לפי דיווחי גשם אמיתיים",
+   "ביום של ממטרים תראה \"ממטרים לסירוגין\" ושעות, במקום שעה אחת שבה הגשם \"יתחיל\"",
+   "המכ״ם קובע אם יורד גשם עכשיו, גם בווידג׳טים"
+  ],
+  "en": [
+   "Rain forecast fixed: the chances were too high and are now matched to real rain reports",
+   "On showery days you see “showers on and off” with hours, instead of one time when rain “starts”",
+   "The radar decides whether it is raining now, in the widgets too"
+  ]
+ }
+}
